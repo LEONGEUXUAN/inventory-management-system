@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management System</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages/warehouse-grid.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">I</div>
+        <div>
+          <div class="brand-name">Inventory</div>
+          <div class="brand-sub">AMCS2194 Group 6</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-item active" data-route="users">Users</button>
+        <button class="nav-item" data-route="suppliers">Suppliers</button>
+        <button class="nav-item" data-route="goods">Goods</button>
+        <button class="nav-item" data-route="warehouse">Warehouses</button>
+        <button class="nav-item" data-route="transactions">Transactions & Reports</button>
+        <button class="nav-item" data-route="feedback">Feedback</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="current-user-info" class="user-summary">Not signed in</div>
+        <button id="logout-btn" class="btn-ghost btn-sm">Log Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="page-title">Users</h1>
+          <p id="page-subtitle" class="page-subtitle">Manage system accounts and roles</p>
+        </div>
+        <div id="topbar-actions" class="topbar-actions"></div>
+      </header>
+
+      <section id="view-container" class="view-container"></section>
+    </main>
+  </div>
+
+  <!-- Shared Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title"></h2>
+        <button id="modal-close" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Shared Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/core/router.js"></script>
+</body>
+</html>
