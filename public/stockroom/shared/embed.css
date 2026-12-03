@@ -1,0 +1,111 @@
+/* An embedded Stockroom page uses the team's sidebar and does not repeat navigation. */
+
+body.stockroom-embedded {
+    display: block;
+    min-width: 0;
+    background: var(--background);
+}
+
+body.stockroom-embedded > .sidebar {
+    display: none !important;
+}
+
+body.stockroom-embedded > main {
+    width: 100%;
+    min-width: 0;
+}
+
+body.stockroom-embedded > main > header {
+    display: flex;
+    min-height: 54px;
+    padding: 9px 28px;
+    gap: 12px;
+    background: var(--panel);
+    font-size: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+body.stockroom-embedded > main > header::before {
+    content: 'Stockroom';
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: auto;
+}
+
+body.stockroom-embedded > main > header > b,
+body.stockroom-embedded > main > header > .site {
+    display: none !important;
+}
+
+body.stockroom-embedded > main > header #databaseStatus {
+    font-size: 12px !important;
+}
+
+body.stockroom-embedded > main > header #refreshDatabase {
+    font-size: 15px !important;
+}
+
+body.stockroom-embedded > main > header .session-role {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    white-space: nowrap;
+}
+
+body.stockroom-embedded .page {
+    max-width: none;
+    padding: 28px 30px 40px;
+}
+
+body.stockroom-embedded .goods-grid:not(.list-view) {
+    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+}
+
+/* Do not show invented zero statistics when the database never loaded. */
+
+body.stockroom-embedded.stockroom-no-data #inventory .metrics,
+body.stockroom-embedded.stockroom-no-data #inventory .toolbar,
+body.stockroom-embedded.stockroom-no-data #inventory .list-heading,
+body.stockroom-embedded.stockroom-no-data #inventory .goods-grid,
+body.stockroom-embedded.stockroom-no-data #inventory #emptyState {
+    display: none !important;
+}
+
+@media (max-width: 750px) {
+    body.stockroom-embedded .page {
+        padding: 16px;
+    }
+    body.stockroom-embedded > main > header {
+        padding: 9px 12px;
+        flex-wrap: wrap;
+    }
+}
+
+/* Keep the theme control visible in the embedded toolbar. */
+
+body.stockroom-embedded > main > header > #topTheme {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    margin: 0;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#topTheme .ico {
+    width: 16px;
+    height: 16px;
+}
+
+body.dark {
+    color-scheme: dark;
+}
+
+body.dark .error, body.dark .danger, body.dark .ribbon-tools #deleteObject span {
+    color: #ff9b8d;
+}

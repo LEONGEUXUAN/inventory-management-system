@@ -1,0 +1,60 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const policy=require('../public/stockroom/shared/classification');
+const {validateLayout,validateOccupancy,planMove}=require('../server/stockroom/legacy_warehouse');
+const general={id:'Z1',name:'General',zoneType:'General',assignedType:null,x:0,y:0,w:200,h:200};
+const designated={id:'Z2',name:'Flammable zone',zoneType:'Designated',assignedType:'Flammable',x:220,y:0,w:200,h:200};
+const rack=(id,zoneId,assignedType,x)=>({id,zoneId,assignedType,x,y:40,w:60,h:60,levels:1,lengthCm:100,widthCm:100,heightCm:100});
+const a=rack('R01','Z1',null,20), b=rack('R02','Z2','Flammable',240), c=rack('R03','Z1','Fragile',100);
+const layout={zones:[general,designated],racks:[a,b,c],nextZone:3,nextRack:4,mapSettings:{columns:25,rows:12,cellMetres:.5},version:'layout'};
+const goods=(status)=>({id:'G001',status,qty:10,version:'goods',lengthCm:1,widthCm:1,heightCm:1});
+test('General accepts only Normal, Fragile and High value',()=>{for(const status of policy.TYPES) assert.equal(!policy.restriction(status,general,a),policy.GENERAL.includes(status));});
+test('General racks can restrict to a permitted type, never hazardous or expired',()=>{assert.equal(policy.restriction('Fragile',general,c),'');assert.ok(policy.restriction('Normal',general,c));for(const status of ['Flammable','Explosive','Expired'])assert.ok(policy.rackRule(general,{...a,assignedType:status}));});
+test('Every designated type accepts exactly its own type',()=>{for(const allowed of policy.TYPES)for(const status of policy.TYPES)assert.equal(!policy.restriction(status,{...designated,assignedType:allowed},{...b,assignedType:allowed}),status===allowed);});
+test('Filters include empty compatible racks and exclude incompatible racks',()=>{assert.deepEqual(layout.racks.filter(r=>policy.rackMatches(layout.zones.find(z=>z.id===r.zoneId),r,'Flammable')).map(r=>r.id),['R02']);assert.deepEqual(layout.racks.filter(r=>policy.rackMatches(layout.zones.find(z=>z.id===r.zoneId),r,'Normal')).map(r=>r.id),['R01']);assert.ok(policy.zoneMatches(designated,[],'Flammable'));assert.ok(!policy.zoneMatches(general,[],'Expired'));});
+test('Backend rejects invalid rack assignment in layout even if empty',()=>{assert.doesNotThrow(()=>validateLayout(layout,layout));assert.throws(()=>validateLayout({...layout,racks:[{...a,assignedType:'Expired'},b,c]},layout),/designated zone/);});
+test('Backend refuses classification changes with incompatible stored goods',()=>{assert.throws(()=>validateOccupancy(layout,{layout,goods:[goods('Flammable')],locations:[{goodsId:'G001',rackId:'R01',level:1,qty:1}]}),/Move incompatible goods first/);});
+test('Backend rejects incompatible destination, permits compatible destination and legacy retrieval',()=>{const data={layout,goods:[goods('Flammable')],locations:[]};const move={goodsId:'G001',goodsVersion:'goods',layoutVersion:'layout',qty:1,source:null,sourceAvailable:10,destinationQty:0};assert.throws(()=>planMove(data,{...move,destination:{rackId:'R01',level:1}}),/designated zone/);assert.equal(planMove(data,{...move,destination:{rackId:'R02',level:1}}).destQty,1);assert.equal(planMove({...data,locations:[{goodsId:'G001',rackId:'R01',level:1,qty:1}]},{...move,source:{rackId:'R01',level:1},sourceAvailable:1,destination:null}).sourceQty,0);});
+const mixed={...general,name:'Mixed zone',zoneType:'Mixed'};
+const mixedLayout={...layout,zones:[mixed,designated],racks:[a,b,{...c,assignedType:'Explosive'}]};
+test('Mixed unassigned racks accept only General types; assigned racks accept any one matching type',()=>{
+    for(const status of policy.TYPES) assert.equal(!policy.restriction(status,mixed,a),policy.GENERAL.includes(status));
+    for(const allowed of policy.TYPES) for(const status of policy.TYPES) assert.equal(!policy.restriction(status,mixed,{...a,assignedType:allowed}),allowed===status);
+});
+test('Mixed filter matches actual rack compatibility and zone type',()=>{
+    assert.ok(policy.zoneMatches(mixed,mixedLayout.racks,'Mixed'));
+    assert.ok(policy.zoneMatches(mixed,mixedLayout.racks,'Explosive'));
+    assert.ok(!policy.zoneMatches(mixed,mixedLayout.racks,'Expired'));
+    assert.ok(policy.zoneMatches(mixed,[],'Expired'));
+    assert.ok(!policy.rackMatches(mixed,a,'Explosive'));
+    assert.ok(policy.rackMatches(mixed,mixedLayout.racks[2],'Explosive'));
+});
+test('Backend accepts Mixed layouts, protects existing goods, rejects incompatible moves',()=>{
+    const next=validateLayout(mixedLayout,layout);
+    assert.equal(next.zones[0].zoneType,'Mixed');
+    assert.equal(next.zones[0].assignedType,null);
+    const data={layout:mixedLayout,goods:[goods('Explosive')],locations:[]};
+    const move={goodsId:'G001',goodsVersion:'goods',layoutVersion:'layout',qty:1,source:null,sourceAvailable:10,destinationQty:0};
+    assert.throws(()=>planMove(data,{...move,destination:{rackId:'R01',level:1}}),/specifically assigned rack/);
+    assert.equal(planMove(data,{...move,destination:{rackId:'R03',level:1}}).destQty,1);
+    const occupied={...data,locations:[{goodsId:'G001',rackId:'R03',level:1,qty:1}]};
+    assert.doesNotThrow(()=>validateOccupancy(next,occupied));
+    assert.throws(()=>validateOccupancy({...next,racks:next.racks.map(r=>r.id==='R03'?{...r,assignedType:null}:r)},occupied),/Move incompatible goods first/);
+});
+
+test('Storage type defaults to Rack; Floor is single level and rejects conversion of existing positions',()=>{
+    assert.equal(validateLayout(layout,layout).zones[0].storageType,'Rack');
+    const empty={...layout,zones:[general,designated],racks:[b]};
+    const floor={...general,storageType:'Floor'};
+    const next={...empty,zones:[floor,designated],racks:[b,{...a,id:'R04',w:40,h:40}],nextRack:5};
+    const normalized=validateLayout(next,empty);
+    assert.equal(normalized.zones[0].storageType,'Floor');
+    assert.throws(()=>validateLayout({...next,racks:[b,{...a,id:'R04',levels:2}]},empty),/exactly one level/);
+    assert.throws(()=>validateLayout({...layout,zones:[floor,designated]},layout),/Cannot convert/);
+    assert.throws(()=>validateLayout({...empty,zones:[{...floor,storageType:'Invalid'},designated]},empty),/Invalid storage type/);
+    assert.throws(()=>validateLayout({...next,racks:[{...b,zoneId:'Z1',x:20,assignedType:null},{...a,id:'R04',x:100}]},empty),/Cannot convert/);
+    const data={layout:{...normalized,version:'layout'},goods:[goods('Normal')],locations:[]};
+    const move={goodsId:'G001',goodsVersion:'goods',layoutVersion:'layout',qty:1,source:null,sourceAvailable:10,destinationQty:0};
+    assert.equal(planMove(data,{...move,destination:{rackId:'R04',level:1}}).destQty,1);
+    assert.throws(()=>planMove(data,{...move,destination:{rackId:'R04',level:2}}),/Invalid storage location/);
+});

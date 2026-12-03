@@ -5,7 +5,15 @@
   "main": "server/app.js",
   "scripts": {
     "start": "node server/app.js",
-    "dev": "node --watch server/app.js"
+    "dev": "node --watch server/app.js",
+    "setup:auth": "node scripts/setup-auth.js",
+    "migrate:auth": "node scripts/setup-auth.js --migrate-only",
+    "test:auth": "node --test tests/auth.test.js",
+    "test:classification": "node --test tests/classification.test.js",
+    "test:multi": "node --test tests/multi-warehouse.test.js",
+    "test:warehouse-management": "node --test tests/warehouse-management.test.js",
+    "test:recycle": "node --test tests/warehouse-management.test.js tests/warehouse-ribbon.test.js tests/multi-warehouse.test.js tests/reauth.test.js tests/classification.test.js",
+    "test:planner": "node --test tests/planner-tools.test.js tests/warehouse-management.test.js tests/warehouse-ribbon.test.js tests/multi-warehouse.test.js tests/reauth.test.js tests/classification.test.js tests/editor-tools.test.js tests/available-space.test.js tests/dimensions.test.js tests/resize-panel.test.js tests/assignment-feedback.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

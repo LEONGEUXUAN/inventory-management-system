@@ -1,0 +1,30 @@
+/* One global navigation. The original module renders as a content-only workspace. */
+
+.main.main--embedded {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.main.main--embedded .topbar {
+    display: none;
+}
+
+.main.main--embedded .view-container {
+    padding: 0;
+}
+
+.stockroom-iframe {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    min-height: 740px;
+    border: 0;
+    background: var(--embed-bg);
+}
+
+@media (max-width: 800px) {
+    .main.main--embedded {
+        padding: 0;
+    }
+}

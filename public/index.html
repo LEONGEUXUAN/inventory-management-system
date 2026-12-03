@@ -4,13 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Inventory Management System</title>
-  <link rel="stylesheet" href="css/variables.css" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/components.css" />
+  <script src="js/core/theme.js?v=1"></script>
+  <link rel="stylesheet" href="css/variables.css?v=2" />
+  <link rel="stylesheet" href="css/base.css?v=2" />
+  <link rel="stylesheet" href="css/components.css?v=2" />
   <link rel="stylesheet" href="css/pages/warehouse-grid.css" />
+  <link rel="stylesheet" href="css/pages/stockroom-integration.css?v=2" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" style="visibility:hidden">
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark">I</div>
@@ -30,7 +32,11 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div id="current-user-info" class="user-summary">Not signed in</div>
+        <div id="current-user-info" class="user-summary">Checking session…</div>
+        <button id="shell-theme-toggle" type="button" class="btn-ghost btn-sm shell-theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="shell-theme-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/stockroom/assets/icons.svg?v=2#moon"></use></svg>
+          <span>Dark mode</span>
+        </button>
         <button id="logout-btn" class="btn-ghost btn-sm">Log Out</button>
       </div>
     </aside>

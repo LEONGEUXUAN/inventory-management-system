@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   Stockroom — Warehouse Management
+  </title>
+  <link href="shared/style.css?v=4.8.4" rel="stylesheet"/>
+  <script defer src="shared/planner-rules.js?v=4.8.0"></script>
+  <script defer src="modules/warehouse/planner-tools.js?v=4.8.0"></script>
+  <script defer src="modules/warehouse/editor-tools.js?v=4.8.1"></script>
+  <script defer src="modules/warehouse/resize-panel.js?v=4.8.2"></script>
+  <script defer src="shared/classification.js?v=4.7.1"></script>
+  <script defer src="shared/permissions.js?v=4.7.1"></script>
+  <script defer="" src="shared/database.js?v=4.7.1">
+  </script>
+  <script defer="" src="modules/goods/goods.js?v=4.7.1">
+  </script>
+  <script defer="" src="modules/warehouse/warehouse.js?v=4.8.3">
+  </script>
+  <script defer="" src="modules/users/users.js?v=4.7.1">
+  </script>
+  <script defer="" src="modules/suppliers/suppliers.js?v=4.7.1">
+  </script>
+  <script defer="" src="modules/transactions/transactions.js?v=4.7.1">
+  </script>
+  <script defer="" src="modules/feedback/feedback.js?v=4.7.1">
+  </script>
+  <script defer="" src="modules/settings/settings.js?v=4.7.1">
+  </script>
+  <script defer src="shared/navigation.js?v=4.7.3"></script>
+   <link href="shared/embed.css?v=4.8.4" rel="stylesheet">
+  <script defer src="shared/embed.js"></script>
+ </head>
+ <body class="staff-role">
+  <aside class="sidebar">
+   <h2 class="brand">
+    <span class="brand-icon">
+     <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+      <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5">
+      </path>
+     </svg>
+    </span>
+    stockroom.
+   </h2>
+   <p class="muted modules-label">
+    MODULES
+   </p>
+   <nav>
+    <details open>
+     <summary>
+      <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+       <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5">
+       </path>
+      </svg>
+      <span>
+       Goods Checking &amp; Management
+      </span>
+     </summary>
+     <button class="nav" data-nav="inventory" type="button">
+      View Goods
+     </button>
+     <button class="nav" data-admin-only data-nav="add" type="button">
+      Add Goods
+     </button>
+     <p class="nav-note" data-admin-only>
+      Edit / Check Stock via View Goods
+     </p>
+    </details>
+    <details>
+     <summary>
+      <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+       <rect height="18" rx="2" width="18" x="3" y="3">
+       </rect>
+       <path d="M3 9h18M9 9v12M15 9v12">
+       </path>
+      </svg>
+      <span>
+       Warehouse Location Management
+      </span>
+     </summary>
+     <button class="nav" data-nav="planning" type="button">
+      Warehouse Layout
+     </button>
+    </details>
+    <details data-admin-only>
+     <summary>
+      <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+       <circle cx="12" cy="12" r="3">
+       </circle>
+       <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2">
+       </path>
+      </svg>
+      <span>
+       User Module
+      </span>
+     </summary>
+     <button class="nav" data-nav="users" type="button">
+      User Management
+     </button>
+    </details>
+    <details data-admin-only>
+     <summary>
+      <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+       <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5">
+       </path>
+      </svg>
+      <span>
+       Supplier Module
+      </span>
+     </summary>
+     <button class="nav" data-nav="suppliers" type="button">
+      Supplier Management
+     </button>
+    </details>
+    <details data-admin-only>
+     <summary>
+      <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+       <path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4">
+       </path>
+      </svg>
+      <span>
+       Stock Transaction &amp; Reporting &amp; Analytics
+      </span>
+     </summary>
+     <button class="nav" data-nav="transactions" type="button">
+      Stock Transactions
+     </button>
+     <button class="nav" data-admin-only data-nav="reports" type="button">
+      Reports &amp; Analytics
+     </button>
+    </details>
+    <details data-admin-only>
+     <summary>
+      <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+       <path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1">
+       </path>
+      </svg>
+      <span>
+       Feedback Module
+      </span>
+     </summary>
+     <button class="nav" data-nav="feedback" type="button">
+      Feedback
+     </button>
+    </details>
+   </nav>
+   <div class="side-bottom">
+    <button class="nav" data-nav="settings" type="button">
+     ⚙ Settings
+    </button>
+    <button class="nav" id="themeButton">
+     <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+      <path d="M20 15a8 8 0 0 1-11-11 9 9 0 1 0 11 11z">
+      </path>
+     </svg>
+     <span>
+      Dark mode
+     </span>
+    </button>
+    <div class="profile">
+     <span class="avatar" id="profileAvatar">
+      S
+     </span>
+     <div>
+      <b id="profileName">
+       Staff
+      </b>
+      <br/>
+      <small class="muted" id="profileRole">
+       Limited access
+      </small>
+     </div>
+    </div>
+   </div>
+  </aside>
+  <main>
+   <header>
+    Workspace /
+    <b id="breadcrumb">
+     View Goods
+    </b>
+    <span class="muted site">
+     ● Main warehouse
+    </span>
+    <button aria-label="Dark mode" id="topTheme" type="button" title="Switch to dark mode">
+     <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><use href="/stockroom/assets/icons.svg?v=2#moon"></use></svg>
+     <span>Dark mode</span>
+    </button>
+   </header>
+   <div id="workspace">
+    <!-- MODULES_START -->
+<!-- goods module: loaded once by index.html -->
+<section class="page" id="inventory">
+    <div class="heading">
+        <div>
+            <p class="eyebrow">
+                GOODS CHECKING &amp; MANAGEMENT
+            </p>
+            <h1>
+                Inventory
+            </h1>
+            <p class="muted">
+                Find, organize and track your goods.
+            </p>
+        </div>
+        <button class="primary" id="addButton" data-admin-only>
+            <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14">
+                </path>
+            </svg>
+            Add goods
+        </button>
+    </div>
+    <p class="muted">MySQL inventory · <button type="button" id="refreshDatabase">Refresh database</button></p>
+    <p class="error" hidden="" id="storageWarning" role="alert">
+    </p>
+    <div class="metrics">
+        <div class="metric">
+            <div>
+                <span class="muted">
+                    Goods types
+                </span>
+                <strong id="types">
+                    0
+                </strong>
+            </div>
+            <div class="metric-icon">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                    <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5">
+                    </path>
+                </svg>
+            </div>
+        </div>
+        <div class="metric">
+            <div>
+                <span class="muted">
+                    Total storage units
+                </span>
+                <strong id="units">
+                    0
+                </strong>
+            </div>
+            <div class="metric-icon">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                    <path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5">
+                    </path>
+                </svg>
+            </div>
+        </div>
+        <div class="metric">
+            <div>
+                <span class="muted">
+                    Needs attention
+                </span>
+                <strong id="attention">
+                    0
+                </strong>
+            </div>
+            <div class="metric-icon">
+                <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                    <path d="M12 3 2 20h20L12 3zM12 9v4m0 3v.5">
+                    </path>
+                </svg>
+            </div>
+        </div>
+        <button
+            type="button"
+            class="metric unassigned-metric"
+            id="unassignedMetric"
+            aria-pressed="false"
+            title="Filter goods with unassigned stock"
+        >
+            <div><span class="muted">Unassigned goods</span><strong id="unassignedCount">0</strong></div>
+            <div class="metric-icon"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0zM9 10h6"/></svg></div>
+        </button>
+    </div>
+    <div class="toolbar">
+        <label class="search-box">
+            <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                <circle cx="10.5" cy="10.5" r="6.5">
+                </circle>
+                <path d="m16 16 5 5">
+                </path>
+            </svg>
+            <input
+                aria-label="Search goods"
+                id="search"
+                autocomplete="off"
+                placeholder="Search name, ID or rack..."
+                type="search"
+            />
+        </label>
+        <div class="toolbar-actions">
+            <select aria-label="Filter status" id="filter">
+                <option value="all">
+                    All statuses
+                </option>
+                <option>
+                    Normal
+                </option>
+                <option>
+                    Fragile
+                </option>
+                <option>
+                    Low stock
+                </option>
+                <option>Out of stock</option>
+                <option>
+                    Flammable
+                </option>
+                <option>
+                    Explosive
+                </option>
+                <option>
+                    High value
+                </option>
+                <option>
+                    Expired
+                </option>
+            </select>
+            <select id="goodsWarehouseFilter" aria-label="Filter goods by warehouse"><option value="all">All warehouses</option></select>
+            <select id="assignmentFilter" aria-label="Filter storage assignment"><option value="all">All locations</option><option value="unassigned">Has unassigned stock</option></select>
+            <div class="view-switch">
+                <button aria-label="Grid view" aria-pressed="true" id="gridButton" type="button">
+                    <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                        <rect height="7" rx="1" width="7" x="3" y="3">
+                        </rect>
+                        <rect height="7" rx="1" width="7" x="14" y="3">
+                        </rect>
+                        <rect height="7" rx="1" width="7" x="3" y="14">
+                        </rect>
+                        <rect height="7" rx="1" width="7" x="14" y="14">
+                        </rect>
+                    </svg>
+                </button>
+                <button aria-label="List view" aria-pressed="false" id="listButton" type="button">
+                    <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                        <path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1">
+                        </path>
+                    </svg>
+                </button>
+                <button aria-label="Table view" aria-pressed="false" id="tableButton" type="button" title="Table view"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M10 4v16"/></svg></button>
+            </div>
+        </div>
+    </div>
+    <div class="list-heading muted">
+        <span id="count">
+            0 goods found
+        </span>
+        <span>
+            Sorted by name
+        </span>
+    </div>
+    <div class="goods-grid" id="goodsList"></div>
+    <div class="rack-table-wrap" id="inventoryTableWrap" hidden>
+        <table class="rack-table" aria-label="Inventory">
+            <thead>
+                <tr><th>Goods ID</th><th>Goods name</th><th>Category</th><th>Location</th><th class="rack-number">Quantity</th><th>Status</th><th data-admin-only>Action</th></tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+        </table>
+    </div>
+</section>
+<div class="overlay" hidden="" id="overlay">
+    <aside aria-labelledby="drawerTitle" aria-modal="true" class="drawer" role="dialog">
+        <div class="drawer-heading">
+            <h2 id="drawerTitle">
+                Add new goods
+            </h2>
+            <button aria-label="Close" id="closeButton">
+                ×
+            </button>
+        </div>
+        <div hidden="" id="detailPanel">
+            <img alt="Goods image" class="detail-image" id="detailImage" src="images/default.svg"/>
+            <div id="detailFields">
+            </div>
+            <div class="goods-locate-action">
+                <button type="button" id="locateGoodsButton">⌖ Locate on map</button>
+                <small class="muted" id="locateGoodsHint"></small>
+            </div>
+            <div class="form-actions" data-admin-only>
+                <button class="danger" id="deleteButton">
+                    Delete goods
+                </button>
+                <button class="primary" id="editButton">
+                    Edit goods
+                </button>
+            </div>
+            <p class="error" id="detailError" role="alert">
+            </p>
+        </div>
+        <form hidden="" id="goodsForm" autocomplete="off">
+            <p class="muted intro">
+                Register an item. Select a rack in Warehouse Layout to assign its storage location. Fields marked * are required.
+            </p>
+            <label class="upload" for="imageFile">
+                <img alt="Goods image preview" hidden="" id="imagePreview" src="images/default.svg"/>
+                <span id="uploadText">
+                    <span class="upload-symbol">
+                        <svg aria-hidden="true" class="ico" viewBox="0 0 24 24">
+                            <rect height="18" rx="2" width="18" x="3" y="3">
+                            </rect>
+                            <circle cx="8" cy="8" r="2">
+                            </circle>
+                            <path d="m3 17 5-5 4 4 5-6 4 4">
+                            </path>
+                        </svg>
+                    </span>
+                    <b>
+                        Upload goods image
+                    </b>
+                    <small class="muted">
+                        Click to browse or drag and drop
+                    </small>
+                </span>
+            </label>
+            <input accept="image/jpeg,image/png,image/webp" hidden="" id="imageFile" type="file"/>
+            <div class="upload-meta">
+                <small class="muted">
+                    Optional · JPG, PNG, WebP · max 2 MB
+                </small>
+                <button hidden="" id="removeImage" type="button">
+                    Remove
+                </button>
+            </div>
+            <div class="form-grid">
+                <label>
+                    Goods ID
+                    <input id="goodsID" readonly=""/>
+                </label>
+                <label>
+                    Quantity *
+                    <input id="quantity" max="999999999" min="1" placeholder="e.g. 120" required="" step="1" type="number"/>
+                </label>
+            </div>
+            <label>
+                Goods name *
+                <input id="goodsName" maxlength="100" placeholder="e.g. Steel bolts" required=""/>
+            </label>
+            <label>
+                Category *
+                <select id="category" required="">
+                    <option value="">
+                        Select category
+                    </option>
+                    <option>
+                        Hardware
+                    </option>
+                    <option>
+                        Materials
+                    </option>
+                    <option>
+                        Supplies
+                    </option>
+                    <option>
+                        Electrical
+                    </option>
+                    <option>
+                        Other
+                    </option>
+                </select>
+            </label>
+            <h3>Storage unit &amp; dimensions</h3>
+            <label>Unit *<select id="goodsUnit" required><option>Unit</option><option>Piece</option><option>Box</option><option>Carton</option><option>Bag</option><option>Pallet</option></select></label>
+            <p class="muted intro">Enter the external dimensions of one storage unit, not the whole batch.</p>
+            <div class="dimension-fields">
+                <label>Length (cm) *<input id="goodsLength" type="number" min="0.1" max="100000" step="any" required></label>
+                <label>Width (cm) *<input id="goodsWidth" type="number" min="0.1" max="100000" step="any" required></label>
+                <label>Height (cm) *<input id="goodsHeight" type="number" min="0.1" max="100000" step="any" required></label>
+            </div>
+            <p class="muted" id="goodsVolume"></p>
+            <h3>Stock availability</h3>
+            <label>Low stock threshold (optional)<input id="lowStockThreshold" type="number" min="0" max="999999999" step="1" placeholder="Not set"/></label>
+            <p class="muted" id="stockPreview" aria-live="polite"></p>
+            <h3>Goods status</h3>
+            <label>
+                Safety / goods status
+                <select id="status">
+                    <option>
+                        Normal
+                    </option>
+                    <option>
+                        Fragile
+                    </option>
+                    <option>
+                        Flammable
+                    </option>
+                    <option>
+                        Explosive
+                    </option>
+                    <option>
+                        High value
+                    </option>
+                    <option>
+                        Expired
+                    </option>
+                </select>
+            </label>
+            <p class="error" id="formError" role="alert">
+            </p>
+            <p class="muted intro">
+                Saved to MySQL through the backend. No image is required.
+            </p>
+            <div class="form-actions">
+                <button id="cancelButton" type="button">
+                    Cancel
+                </button>
+                <button class="primary" id="saveButton" type="submit">
+                    Add goods
+                </button>
+            </div>
+        </form>
+    </aside>
+</div>
+<!-- warehouse module: loaded once by index.html -->
+<section class="page" hidden id="planning">
+    <p class="error" hidden id="warehouseWarning" role="alert"></p>
+    <div class="heading">
+        <div>
+            <p class="eyebrow">WAREHOUSE LOCATION MANAGEMENT</p>
+            <h1>Warehouse Layout</h1>
+            <p class="muted" id="layoutIntro">Select a storage position to check its goods.</p>
+        </div>
+        <button class="primary" id="editLayout" data-admin-only type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#rename"/></svg><span class="tool-label">Edit</span></button>
+    </div>
+    <div class="warehouse-switcher ribbon-tools">
+        <label>Warehouse <select id="warehouseSelector" aria-label="Select warehouse"></select></label>
+        <button type="button" id="quickAvailableSpace" aria-pressed="false"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#empty"/></svg><span class="tool-label">Available space</span></button>
+        <small id="warehouseSwitchHint" class="muted" hidden>Switch warehouses after saving. Editing mode will be kept.</small>
+    </div>
+    <section
+        id="warehouseManagementPanel"
+        data-system-admin-only
+        class="wh-management-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="warehouseManagementTitle"
+        hidden
+    >
+        <div class="wh-management-dialog">
+            <div class="wh-management-header">
+                <div>
+                    <p class="eyebrow">ADMINISTRATION</p>
+                    <h2 id="warehouseManagementTitle">Manage warehouses</h2>
+                    <p class="muted">Manage warehouse assets, status and activity.</p>
+                </div>
+                <div class="wh-management-toolbar">
+                    <button class="primary" id="warehouseManagementNew" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#warehouse-new"/></svg><span class="tool-label">New warehouse</span></button>
+                    <button id="warehouseManagementRefresh" type="button" title="Refresh"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#refresh"/></svg><span class="tool-label">Refresh</span></button>
+                    <button id="warehouseManagementClose" type="button" aria-label="Close warehouse management" title="Close"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#close"/></svg></button>
+                </div>
+            </div>
+            <div class="wh-management-body">
+                <div class="wh-management-metrics" aria-label="Warehouse summary">
+                    <div><span>Total warehouses</span><strong id="whTotalCount">—</strong></div>
+                    <div><span>Active</span><strong id="whActiveCount">—</strong></div>
+                    <div><span>Archived</span><strong id="whArchivedCount">—</strong></div>
+                </div>
+                <p class="wh-management-note">Archive warehouses without goods to preserve the layout and history. Delete permanently removes unused warehouses only after goods and layout are cleared.</p>
+                <div class="wh-status-tabs" role="group" aria-label="Warehouse status"><button type="button" data-wh-status="Active" aria-pressed="true">Active</button><button type="button" data-wh-status="Archived" aria-pressed="false">Archived</button></div>
+                <p class="error" id="warehouseManagementError" role="alert"></p>
+                <div id="warehouseManagementList" class="wh-management-list"></div>
+                <form id="warehouseManagementAction" hidden autocomplete="off">
+                    <h3 id="warehouseActionTitle"></h3>
+                    <p class="muted" id="warehouseActionHint"></p>
+                    <label id="warehouseActionLabel" for="warehouseActionInput">Warehouse name</label><input id="warehouseActionInput" maxlength="100" required>
+                    <label id="warehouseLegacyWarning" class="wh-legacy-warning" hidden><input type="checkbox" id="warehouseLegacyAck"> I understand that earlier stock history is unavailable and have checked that this warehouse has no linked business records.</label>
+                    <label id="warehousePasswordLabel" hidden>Current Admin password<input id="warehousePassword" type="password" autocomplete="current-password" maxlength="72" disabled></label>
+                    <div class="wh-action-buttons">
+                        <button type="button" id="warehouseActionCancel">Cancel</button>
+                        <button type="submit" class="primary" id="warehouseActionSubmit">Confirm</button>
+                    </div>
+                </form>
+                <details class="wh-audit-section" id="warehouseAuditSection"><summary>Recent activity <span class="muted">(latest 50)</span></summary><div id="warehouseAuditList" class="wh-audit-list"></div>
+                </details>
+            </div>
+        </div>
+    </section>
+    <div class="map-card">
+        <div class="warehouse-ribbon" id="warehouseRibbon">
+            <div class="ribbon-quick">
+                <b id="layoutMode">Storage mode</b>
+                <span class="ribbon-selection" id="ribbonSelection">No object selected</span>
+                <div class="ribbon-history" id="ribbonHistory" hidden>
+                    <button id="undoLayout" type="button" title="Undo (Ctrl+Z)" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#undo"/></svg><span class="tool-label">Undo</span></button>
+                    <button id="redoLayout" type="button" title="Redo (Ctrl+Y)" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#redo"/></svg><span class="tool-label">Redo</span></button>
+                    <small>Auto-saved</small>
+                </div>
+            </div>
+            <nav class="ribbon-tabs" aria-label="Warehouse tools">
+                <button type="button" data-ribbon-tab="warehouse" data-planning-tab data-system-admin-only>Warehouse</button>
+                <button type="button" data-ribbon-tab="layout" data-planning-tab>Layout</button>
+                <button type="button" data-ribbon-tab="properties" data-planning-tab>Properties</button>
+                <button type="button" data-ribbon-tab="classification">Classification</button>
+                <button type="button" data-ribbon-tab="find" data-storage-tab>Find goods</button>
+                <button type="button" data-ribbon-tab="view">View</button>
+            </nav>
+            <div data-ribbon-panel="warehouse" data-system-admin-only hidden>
+                <div class="ribbon-tools wh-asset-tools">
+                    <button id="newWarehouse" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#warehouse-new"/></svg><span class="tool-label">New</span></button>
+                    <button id="renameWarehouse" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#rename"/></svg><span class="tool-label">Rename</span></button>
+                    <button id="warehouseSizeButton" type="button" aria-expanded="false" aria-controls="warehouseSizeForm"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#resize"/></svg><span class="tool-label">Resize</span></button>
+                    <button id="archiveWarehouse" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#archive"/></svg><span class="tool-label">Archive</span></button>
+                    <button id="deleteWarehouse" class="wh-delete" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#bin"/></svg><span class="tool-label">Delete</span></button>
+                    <button id="manageWarehouses" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#restore"/></svg><span class="tool-label">Restore</span></button>
+                    <button id="warehouseHistory" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#history"/></svg><span class="tool-label">History</span></button>
+                </div>
+                <p class="ribbon-hint" id="warehouseAssetHint">Actions apply to the selected warehouse. Restore opens archived warehouses. Delete requires an empty layout and Admin password.</p>
+                <form id="createWarehouseForm" data-system-admin-only class="layout-properties" hidden autocomplete="off">
+                    <h2>Create warehouse</h2>
+                    <div class="layout-fields"><label>Name<input id="newWarehouseName" maxlength="100" required></label>
+                        <label>Columns<input id="newWarehouseColumns" type="number" min="4" max="120" value="8" required></label>
+                        <label>Rows<input id="newWarehouseRows" type="number" min="3" max="120" value="6" required></label>
+                        <label>Metres per cell<input id="newWarehouseCell" type="number" min="0.1" max="5" step="0.01" value="0.5" required></label>
+                        <label>Initial layout<select id="newWarehouseLayout"><option value="simple">Simple — one flexible mixed zone</option><option value="custom">Custom — empty map</option></select></label></div>
+                    <p id="newWarehouseSize" class="muted">4 m × 3 m</p>
+                    <p id="newWarehouseError" class="error" role="alert"></p>
+                    <button class="primary" type="submit">Create warehouse</button> <button id="cancelNewWarehouse" type="button">Cancel</button>
+                </form>
+                <form id="warehouseSizeForm" data-system-admin-only class="warehouse-size-form" autocomplete="off" hidden>
+                    <h3>Warehouse dimensions</h3>
+                    <p class="muted">Enter the floor size in metres. Both sides must be exact multiples of the grid cell size.</p>
+                    <div class="layout-fields">
+                        <label>Width (m)<input id="warehouseWidth" type="number" min="0.4" max="600" step="any" required></label>
+                        <label>Length (m)<input id="warehouseLength" type="number" min="0.3" max="600" step="any" required></label>
+                        <label>Grid cell (m)<input id="warehouseCell" type="number" min="0.1" max="5" step="0.01" required></label>
+                    </div>
+                    <p id="warehouseSizePreview" class="muted" aria-live="polite"></p>
+                    <p class="muted">Changing the grid scale changes the estimated floor dimensions of existing objects, not their grid positions or measured storage volume.</p>
+                    <p id="warehouseSizeError" class="error" role="alert" hidden></p>
+                    <div class="form-actions"><button id="warehouseSizeCancel" type="button">Cancel</button><button class="primary" type="submit">Apply size</button></div>
+                </form>
+            </div>
+            <div data-ribbon-panel="layout" hidden>
+                <div class="ribbon-tools" id="layoutTools" hidden>
+                    <button id="addZone" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#zone"/></svg><span class="tool-label">Add zone</span></button>
+                    <button id="addRack" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#rack"/></svg><span class="tool-label">Add rack</span></button>
+                    <button id="addFloor" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#floor"/></svg><span class="tool-label">Add floor space</span></button>
+                    <label>Area type<select id="newAreaType"><option>Walkway</option><option>Vehicle Lane</option><option>Entrance</option><option>Emergency Exit</option><option>Emergency Route</option><option>Obstacle</option><option>Loading Area</option></select></label>
+                    <button id="addFunctionalArea" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#area"/></svg><span class="tool-label">Add area</span></button>
+                    <button id="duplicateObject" type="button" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#copy"/></svg><span class="tool-label">Duplicate</span></button>
+                    <button id="rotateObject" type="button" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#rotate"/></svg><span class="tool-label">Rotate 90°</span></button>
+                    <button id="lockObject" type="button" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#lock"/></svg><span class="tool-label">Lock position</span></button>
+                    <label class="tool-select-label"><span class="tool-select-title"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#align"/></svg>Align</span><select id="alignObjects" disabled><option value="">Choose alignment</option><option value="left">Left edges</option><option value="right">Right edges</option><option value="top">Top edges</option><option value="bottom">Bottom edges</option><option value="centerX">Horizontal centers</option><option value="centerY">Vertical centers</option></select></label>
+                    <button id="deleteObject" type="button" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#bin"/></svg><span class="tool-label">Delete</span></button>
+                </div>
+            </div>
+            <div data-ribbon-panel="find" hidden>
+                <div class="map-locator" id="mapLocator">
+                    <form id="mapLocateForm" autocomplete="off">
+                        <label>Find goods on map<input id="mapGoodsQuery" type="search" placeholder="Search name, ID or category..." autocomplete="off"></label>
+                        <label>Matching goods<select id="mapGoodsSelect" required></select></label>
+                        <div class="map-locator-actions"><button type="submit" class="primary" id="mapLocateButton"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#locate"/></svg><span class="tool-label">Locate</span></button><button type="button" id="mapSuitableButton"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#suitable"/></svg><span class="tool-label">Find suitable locations</span></button></div>
+                    </form>
+                    <small id="mapSearchCount" class="muted" aria-live="polite"></small>
+                    <div id="mapLocateResult" class="map-locate-result" hidden>
+                        <div class="map-locate-heading">
+                            <div><b id="mapLocateTitle"></b><p class="muted" id="mapLocateSummary" aria-live="polite"></p>
+                            </div><button type="button" id="mapLocateClear">Clear location search</button></div>
+                        <div id="mapLocateRacks" class="map-locate-racks"></div>
+                        <small class="muted" id="mapLocateLegend">Gold outline = matching locations · Green outline = selected location</small>
+                    </div>
+                </div>
+            </div>
+            <div data-ribbon-panel="classification" hidden>
+                <div id="zoneFilterTools" class="zone-filter-tools">
+                    <label>Storage type<select id="storageMapFilter"><option value="All">All storage</option><option value="Rack">Rack storage</option><option value="Floor">Floor storage</option></select></label>
+                    <label>Policy / accepted goods type<select id="zoneMapFilter">
+                            <option value="All">All zones and locations</option><option value="General">General zones</option><option value="Mixed">Mixed zones</option><option value="Designated">Designated zones</option>
+                            <option value="Normal">Accepts Normal</option><option value="Fragile">Accepts Fragile</option><option value="Flammable">Accepts Flammable</option><option value="Explosive">Accepts Explosive</option><option value="High value">Accepts High value</option><option value="Expired">Accepts Expired</option>
+                        </select></label><button id="zoneFilterClear" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#filter-clear"/></svg><span class="tool-label">Clear filter</span></button>
+                    <small id="zoneFilterCount" class="muted" aria-live="polite"></small>
+                    <small class="muted">Faded locations do not match the filter. Classification match only; dimensions and free capacity are checked when storing.</small>
+                </div>
+                <p class="ribbon-hint" id="ribbonClassificationHint" hidden>Select a zone or storage position on the map to edit its classification.</p>
+            </div>
+            <div data-ribbon-panel="properties" hidden>
+                <p class="ribbon-hint" id="ribbonPropertiesHint">Select a zone or storage position on the map.</p>
+            </div>
+            <div data-ribbon-panel="view" hidden>
+                <div class="ribbon-tools ribbon-view">
+                    <label>Map view<select id="warehouseMapView"><option value="classification">Classification</option><option value="capacity">Capacity</option><option value="available">Available space</option><option value="layout">Layout</option></select></label>
+                    <label><input checked id="showGrid" type="checkbox"> Show grid</label>
+                    <label id="ribbonSnap"><input checked id="snapGrid" type="checkbox"> Snap to grid</label>
+                    <button aria-label="Zoom out" id="zoomOut" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#zoom-out"/></svg></button>
+                    <span id="zoomLabel">100%</span>
+                    <button aria-label="Zoom in" id="zoomIn" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#zoom-in"/></svg></button>
+                    <button id="fitWarehouse" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#fit"/></svg><span class="tool-label">Fit map</span></button>
+                    <button id="toggleRackLegend" type="button" aria-expanded="false"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#palette"/></svg><span class="tool-label">Color key</span></button>
+                </div>
+            </div>
+            <form class="layout-properties ribbon-properties" id="layoutProperties" autocomplete="off" hidden>
+                <h2 id="objectTitle">Selected object</h2>
+                <div id="ribbonGeometry">
+                    <div class="layout-fields">
+                        <label id="areaNameField" hidden>Area name<input id="areaName" maxlength="100"></label><label id="areaTypeField" hidden>Area type<select id="areaType"><option>Walkway</option><option>Vehicle Lane</option><option>Entrance</option><option>Emergency Exit</option><option>Emergency Route</option><option>Obstacle</option><option>Loading Area</option></select></label><label id="zoneNameField">Zone name<input id="zoneName" maxlength="35"></label>
+                        <label>Map width (cells)<input id="objectWidth" type="number" min="2" max="40" step="any" required></label>
+                        <label>Map depth (cells)<input id="objectHeight" type="number" min="2" max="24" step="any" required></label>
+                    </div>
+                    <p class="muted" id="objectFootprint"></p>
+                </div>
+                <div class="zone-classification-fields" id="zoneClassificationFields" hidden>
+                    <h3>Storage & classification</h3>
+                    <div class="layout-fields">
+                        <label>Storage type<select id="zoneStorageType"><option value="Rack">Rack storage</option><option value="Floor">Floor storage</option><option value="Flexible">Flexible — racks and floor</option></select></label>
+                        <label>Classification policy<select id="zoneType">
+                                <option value="General">General — non-hazardous types</option>
+                                <option value="Mixed">Mixed — individual location classifications</option>
+                                <option value="Designated">Designated — one assigned type</option>
+                            </select></label>
+                        <label id="zoneHandlingField">Assigned type<select id="zoneHandling">
+                                <option value="Normal">Normal</option>
+                                <option value="Fragile">Fragile</option>
+                                <option value="Flammable">Flammable</option>
+                                <option value="Explosive">Explosive</option>
+                                <option value="High value">High value</option>
+                                <option value="Expired">Expired</option>
+                            </select></label>
+                    </div>
+                    <p class="muted">General accepts Normal, Fragile and High value; Mixed allows individually assigned locations; Designated requires one type. Flexible accepts both racks and floor spaces. Existing locations must remain compatible. Physical separation and safety requirements still apply.</p>
+                </div>
+                <div class="rack-assigned-field" id="rackClassificationFields" hidden>
+                    <h3>Location classification</h3>
+                    <label>Assigned type<select id="rackHandling">
+                            <option value="">Unassigned — General types only</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Fragile">Fragile</option>
+                            <option value="Flammable">Flammable</option>
+                            <option value="Explosive">Explosive</option>
+                            <option value="High value">High value</option>
+                            <option value="Expired">Expired</option>
+                        </select></label>
+                    <p class="muted" id="rackClassificationHelp">This restriction is checked before goods can be stored or moved.</p>
+                </div>
+                <div id="rackCapacityFields" hidden>
+                    <h3 id="capacityHeading">Physical storage capacity</h3>
+                    <p class="muted" id="capacityHelp">Physical length and width control map footprint.</p>
+                    <div class="layout-fields">
+                        <label id="rackLevelsField">Levels<input id="rackLevels" type="number" min="1" max="20" step="1"></label>
+                        <label>Length (cm)<input id="rackLength" type="number" min="0.1" max="100000" step="any"></label>
+                        <label>Width (cm)<input id="rackWidth" type="number" min="0.1" max="100000" step="any"></label>
+                        <label><span id="capacityHeightLabel">Height (cm)</span><input id="rackHeight" type="number" min="0.1" max="100000" step="any"></label>
+                    </div>
+                    <p class="muted" id="rackCapacityPreview"></p>
+                </div>
+                <div class="form-actions"><button type="button" id="ribbonCloseProperties">Close</button><button class="primary" type="submit">Apply changes</button></div>
+            </form>
+        </div>
+        <p class="layout-message error" id="layoutError" role="alert" hidden></p>
+        <div class="rack-color-legend" id="capacityMapLegend" hidden><b>Estimated volume utilization</b><div class="rack-color-legend-items"><span><i class="rack-swatch" style="--legend-color:#94a3b8"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#empty"/></svg>Empty</span><span><i class="rack-swatch" style="--legend-color:#22a06b"></i>Below 50%</span><span><i class="rack-swatch" style="--legend-color:#d9a021"></i>50–79%</span><span><i class="rack-swatch" style="--legend-color:#dc4848"></i>80% or more</span><span><i class="rack-swatch" style="--legend-color:#64748b"></i>Unknown</span></div><small id="capacityMapSummary"></small></div>
+        <div class="rack-color-legend" id="availableMapLegend" hidden>
+            <div class="space-overview-heading"><b>Available storage space</b><label>Show <select id="spaceFilter"><option value="all">All positions</option><option value="available">With free space</option><option value="empty">Empty only</option><option value="full">Full only</option><option value="unknown">Unknown capacity</option></select></label></div>
+            <div class="rack-color-legend-items"><span><i class="rack-swatch" style="--legend-color:#94a3b8"></i>Empty</span><span><i class="rack-swatch" style="--legend-color:#22a06b"></i>Space available</span><span><i class="rack-swatch" style="--legend-color:#d9a021"></i>Below 20% free</span><span><i class="rack-swatch" style="--legend-color:#dc4848"></i>Full</span><span><i class="rack-swatch" style="--legend-color:#64748b"></i>Unknown</span></div>
+            <small id="spaceMapSummary" aria-live="polite"></small>
+        </div>
+        <div class="rack-color-legend" id="layoutMapLegend" hidden><b>Physical layout</b><div class="rack-color-legend-items"><span><i class="rack-swatch" style="--legend-color:#3b82f6"></i>Rack</span><span><i class="rack-swatch" style="--legend-color:#d97706"></i>Floor</span><span>Labelled areas are not storage positions.</span></div>
+        </div>
+        <div
+            class="rack-color-legend"
+            id="rackColorLegend"
+            hidden
+            role="group"
+            aria-label="Rack safety status color legend"
+        >
+            <strong>Classification color key</strong>
+            <div class="rack-color-legend-items">
+                <span><i class="rack-swatch" style="--legend-color:#22a06b"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#normal"/></svg>Normal</span>
+                <span><i class="rack-swatch" style="--legend-color:#3b82f6"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#fragile"/></svg>Fragile</span>
+                <span><i class="rack-swatch" style="--legend-color:#f59e0b"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#flammable"/></svg>Flammable</span>
+                <span><i class="rack-swatch" style="--legend-color:#ef4444"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#explosive"/></svg>Explosive</span>
+                <span><i class="rack-swatch" style="--legend-color:#8b5cf6"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#value"/></svg>High value</span>
+                <span><i class="rack-swatch" style="--legend-color:#6b7280"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#expired"/></svg>Expired</span>
+                <span><i class="rack-swatch" style="--legend-color:#64748b"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#mixed"/></svg>Mixed</span>
+                <span><i class="rack-swatch" style="--legend-color:#94a3b8"></i><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#empty"/></svg>Empty</span>
+            </div>
+            <small class="muted">An assigned location keeps its classification color even when empty. Otherwise, the color shows current stored-goods status. Colors do not replace physical safety requirements.</small>
+        </div>
+        <div class="map-scroll">
+            <div class="map layout-map" id="warehouseMap" aria-label="Warehouse floor plan"></div>
+        </div>
+        <div id="plannerContextMenu" class="planner-context-menu" hidden>
+            <div id="plannerContextTitle" class="planner-context-title"></div><button type="button" data-editor-action="properties"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#properties"/></svg><span class="tool-label">Properties</span></button><button type="button" data-editor-action="resize"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/stockroom/assets/icons.svg?v=1#resize"/></svg><span class="tool-label">Resize</span></button><button type="button" data-editor-action="duplicate"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#copy"/></svg><span class="tool-label">Duplicate</span></button><button type="button" data-editor-action="rotate"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#rotate"/></svg><span class="tool-label">Rotate 90°</span></button><button type="button" data-editor-action="lock"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#lock"/></svg><span class="tool-label">Lock position</span></button><button type="button" data-editor-action="delete"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#bin"/></svg><span class="tool-label">Delete</span></button></div>
+        <form id="resizePanel" class="resize-panel" hidden aria-labelledby="resizeTitle">
+            <div id="resizeHeader" class="resize-panel-header"><strong id="resizeTitle">Resize</strong><button type="button" id="resizeClose" aria-label="Cancel resize" title="Cancel resize">×</button></div>
+            <div class="resize-panel-body">
+                <p class="muted">Drag the blue handles or enter dimensions.</p>
+                <div class="resize-inputs"><label>Length (m)<input id="resizeLength" type="number" min="0.001" max="1000" step="any" required></label><label>Width (m)<input id="resizeWidth" type="number" min="0.001" max="1000" step="any" required></label><label><span id="resizeHeightLabel">Height / level (m)</span><input id="resizeHeight" type="number" min="0.001" max="1000" step="any" required></label><div class="resize-levels"><span>Levels (fixed)</span><strong id="resizeLevels">—</strong></div>
+                </div>
+                <dl class="resize-metrics"><dt>Floor area</dt><dd id="resizeArea">—</dd><dt>Volume / level</dt><dd id="resizeVolume">—</dd><dt>Total volume</dt><dd id="resizeTotal">—</dd><dt>Capacity change</dt><dd id="resizeChange">—</dd></dl>
+                <p class="resize-notice" id="resizeUnconfigured" hidden>Capacity not configured. Missing length and width are estimated from the map. Confirm the actual dimensions and enter the usable height.</p>
+                <p class="resize-notice" id="resizeLegacy" hidden>Legacy footprint differs from physical dimensions. Apply to synchronize the drawing and dimensions.</p>
+                <p class="resize-notice resize-error" id="resizeWarning" role="status" hidden></p>
+                <div class="resize-actions"><button type="button" id="resizeCancel">Cancel</button><button type="submit" id="resizeApply" class="primary">Apply</button></div>
+            </div>
+        </form>
+        <div class="map-footer"><span><span id="layoutCount"></span> · <span id="warehouseScale"></span></span><span id="layoutHelp">Click a storage position to inspect contents</span></div>
+    </div>
+    <section class="rack-panel" id="spaceOverview" hidden aria-labelledby="spaceOverviewTitle">
+        <div class="space-overview-heading">
+            <div>
+                <h2 id="spaceOverviewTitle">Available space by location</h2>
+                <p class="muted">Largest total free volume first · Current warehouse</p>
+            </div>
+        </div>
+        <div class="space-overview-scroll">
+            <table class="space-overview-table">
+                <thead>
+                    <tr><th scope="col">Location</th><th scope="col">Total free volume</th><th scope="col">Largest free level</th><th scope="col">Action</th></tr>
+                </thead>
+                <tbody id="spaceOverviewRows"></tbody>
+            </table>
+        </div>
+        <p class="muted" id="spaceOverviewEmpty" hidden>No matching storage positions.</p>
+        <small class="muted">Volume estimates only. Levels are separate; goods dimensions, classification and available quantity are checked when storing. Classification filters affect the map only.</small>
+    </section>
+    <div class="rack-panel" id="rackPanel" aria-labelledby="rackTitle">
+        <div class="rack-panel-heading">
+            <div>
+                <h2 id="rackTitle">Stored goods</h2>
+                <p class="muted" id="rackSummary" aria-live="polite">Select a storage position on the map to see its goods.</p>
+            </div>
+            <div class="rack-view-controls">
+                <div class="view-switch" role="group" aria-label="Rack goods view">
+                    <button type="button" id="rackCardView" aria-pressed="true">▦ Cards</button>
+                    <button type="button" id="rackRowView" aria-pressed="false">☰ Rows</button>
+                    <button type="button" id="rackTableView" aria-pressed="false">▤ Table</button>
+                </div>
+                <button class="primary" type="button" id="rackAdd" hidden>+ Store / move goods</button>
+                <button type="button" id="rackRetrieve" hidden>Retrieve goods</button>
+                <button type="button" id="rackClear" hidden>Clear selection</button>
+            </div>
+        </div>
+        <div id="rackCapacitySummary" class="capacity-summary" hidden></div>
+        <form class="rack-assignment" id="rackAssignForm" autocomplete="off" hidden>
+            <h3 id="rackAssignTitle">Add goods to location</h3>
+            <p class="muted">Search results include incompatible goods for inspection. Only compatible goods with valid capacity can be stored. Retrieve mode shows goods in this location. Moving goods does not change company-wide total stock.</p>
+            <div class="rack-search-tools">
+                <label>Search goods<input type="search" id="rackGoodsSearch" placeholder="Search name, ID, category or rack..." autocomplete="off"></label>
+                <label>Location filter<select id="rackLocationFilter">
+                        <option value="unassigned" selected>Unassigned only</option>
+                        <option value="all">All goods</option>
+                        <option value="assigned">Assigned goods</option>
+                        <option value="current">This location</option>
+                    </select></label>
+            </div>
+            <p class="muted rack-search-count" id="rackSearchCount" aria-live="polite"></p>
+            <label>Matching goods<select id="rackGoodsSelect" size="1" required aria-describedby="rackSearchCount"></select></label>
+            <p class="muted" id="rackCurrentLocation"></p>
+            <p class="assignment-classification-warning" id="assignmentClassification" role="status" hidden></p>
+            <div class="assignment-suitable-action"><button type="button" id="assignmentFindSuitable" hidden><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/stockroom/assets/icons.svg?v=1#suitable"/></svg> Find suitable locations</button><small class="muted">Filters the current warehouse by classification. Check dimensions and available capacity before storing.</small></div>
+            <label>Source<select id="rackSource" required></select></label>
+            <div class="form-grid rack-move-fields">
+                <label id="destinationLevelField">Destination level<select id="rackLevel" required></select></label>
+                <div class="rack-quantity-field"><label for="rackQuantity">Quantity to move</label><div class="rack-quantity-controls"><input id="rackQuantity" type="number" min="1" step="1" required><button type="button" id="rackMax" disabled>Max</button></div><small class="muted" id="rackAvailable"></small></div>
+            </div>
+            <div class="assignment-capacity-box">
+                <p class="muted" id="assignmentCapacity" aria-live="polite"></p>
+                <div class="assignment-fixes"><button type="button" id="assignmentConfigure" data-admin-only hidden>Configure location</button><button type="button" id="assignmentEditGoods" data-admin-only hidden>Edit goods dimensions</button></div>
+            </div>
+            <p class="error" id="rackAssignError" role="alert"></p>
+            <div class="form-actions"><button type="button" id="rackRemove" hidden>Unassign quantity</button><button type="button" id="rackCancel">Cancel</button><button class="primary" type="submit" id="rackSave">Save location</button></div>
+        </form>
+        <div class="rack-level-toolbar" id="rackLevelToolbar" hidden>
+            <label for="rackLevelFilter">Show goods on</label>
+            <select id="rackLevelFilter"><option value="all">All levels</option></select>
+            <span class="muted" id="rackLevelCount" aria-live="polite"></span>
+        </div>
+        <p class="rack-empty muted" id="rackEmpty">No storage position selected.</p>
+        <div class="goods-grid rack-cards" id="rackDetails" hidden></div>
+        <div class="rack-table-wrap" id="rackTableWrap" hidden>
+            <table class="rack-table" aria-label="Goods in selected storage position">
+                <thead>
+                    <tr><th scope="col">Goods ID</th><th scope="col">Goods name</th><th scope="col">Category</th><th scope="col">Level</th><th scope="col" class="rack-number">Quantity</th><th scope="col">Status</th><th scope="col" data-admin-only>Action</th></tr>
+                </thead>
+                <tbody id="rackTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+<!-- users module: loaded once by index.html -->
+<section class="page" hidden="" id="users">
+ <p class="eyebrow">
+  PROJECT MODULE
+ </p>
+ <h1 id="usersTitle">
+  User Management
+ </h1>
+ <div class="metric">
+  <b>
+   Reserved for team implementation
+  </b>
+  <p class="muted">
+   This module is not implemented in this version.
+  </p>
+ </div>
+</section>
+<!-- suppliers module: loaded once by index.html -->
+<section class="page" hidden="" id="suppliers">
+ <p class="eyebrow">
+  PROJECT MODULE
+ </p>
+ <h1 id="suppliersTitle">
+  Supplier Management
+ </h1>
+ <div class="metric">
+  <b>
+   Reserved for team implementation
+  </b>
+  <p class="muted">
+   This module is not implemented in this version.
+  </p>
+ </div>
+</section>
+<!-- transactions module: loaded once by index.html -->
+<section class="page" hidden="" id="transactions">
+ <p class="eyebrow">
+  PROJECT MODULE
+ </p>
+ <h1 id="transactionsTitle">
+  Stock Transactions
+ </h1>
+ <div class="metric">
+  <b>
+   Reserved for team implementation
+  </b>
+  <p class="muted">
+   This module is not implemented in this version.
+  </p>
+ </div>
+</section>
+<!-- feedback module: loaded once by index.html -->
+<section class="page" hidden="" id="feedback">
+ <p class="eyebrow">
+  PROJECT MODULE
+ </p>
+ <h1 id="feedbackTitle">
+  Feedback
+ </h1>
+ <div class="metric">
+  <b>
+   Reserved for team implementation
+  </b>
+  <p class="muted">
+   This module is not implemented in this version.
+  </p>
+ </div>
+</section>
+<!-- settings module: loaded once by index.html -->
+<section class="page" hidden id="settings">
+ <div class="heading"><div><p class="eyebrow">WORKSPACE</p><h1>Settings</h1><p class="muted">Manage preferences and local data.</p></div></div>
+ <div class="metric settings-panel">
+  <h2>Appearance</h2>
+  <label><input id="darkCheck" type="checkbox"/> Dark mode</label>
+  <p class="muted">Inventory is stored in MySQL. Only your theme is saved in this browser.</p>
+ </div>
+ <div class="metric settings-panel" data-admin-only>
+  <h2>Data backup &amp; restore</h2>
+  <p class="muted">Backup and restore are temporarily disabled. Use MySQL Workbench to export the database.</p>
+  <div class="backup-actions"><button class="primary" id="exportBackup" type="button">Download backup</button></div>
+  <hr>
+  <h3>Restore from backup</h3>
+  <p class="muted">Restore is not available until the warehouse database integration is complete.</p>
+  <input id="backupFile" type="file" accept=".json,application/json" hidden>
+  <div class="backup-actions"><button id="chooseBackup" type="button">Choose JSON file</button></div>
+  <p id="backupStatus" role="status" aria-live="polite" class="muted"></p>
+  <div id="backupPreview" hidden>
+   <p id="backupSummary"></p>
+   <div class="backup-actions"><button id="cancelBackup" type="button">Cancel</button><button class="primary" id="restoreBackup" type="button">Restore backup</button></div>
+  </div>
+ </div>
+</section>
+<!-- MODULES_END -->
+   </div>
+  </main>
+  <div hidden="" id="toast" role="status">
+  </div>
+ </body>
+</html>

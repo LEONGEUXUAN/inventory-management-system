@@ -1,5 +1,5 @@
 import { closeModal } from "./ui.js";
-import { logout } from "./auth.js";
+import { logout, getSessionUser } from "./auth.js";
 import { renderUsers } from "../modules/users.js";
 import { renderSuppliers } from "../modules/suppliers.js";
 import { renderGoods } from "../modules/goods.js";
@@ -16,7 +16,12 @@ const ROUTES = {
   feedback: { title: "Feedback", subtitle: "Submit and review system feedback", render: renderFeedback }
 };
 
+let activeRoute;
 function navigate(routeKey) {
+  activeRoute=ROUTES[routeKey]?routeKey:"goods";
+  routeKey=activeRoute;
+  history.replaceState(null,"", "?route="+activeRoute);
+  closeModal();
   const route = ROUTES[routeKey] || ROUTES.users;
   document.getElementById("page-title").textContent = route.title;
   document.getElementById("page-subtitle").textContent = route.subtitle;
@@ -27,6 +32,7 @@ function navigate(routeKey) {
   });
 
   const container = document.getElementById("view-container");
+  document.querySelector(".main")?.classList.toggle("main--embedded", ["goods", "warehouse"].includes(routeKey));
   route.render(container);
 }
 
@@ -38,4 +44,22 @@ document.getElementById("sidebar-nav").addEventListener("click", (e) => {
 document.getElementById("modal-close").addEventListener("click", closeModal);
 document.getElementById("logout-btn").addEventListener("click", logout);
 
-navigate("users");
+async function initialize() {
+  const user=await getSessionUser();
+  if (!user) {location.replace('/login.html');return;}
+  document.getElementById('current-user-info').textContent=`${user.Username} · ${user.Role}`;
+  document.querySelector('.app-shell').style.visibility='visible';
+  navigate(new URLSearchParams(location.search).get('route') || 'goods');
+  let busy=false;
+  async function refreshIdentity(){
+    if(busy)return;busy=true;
+    try{
+      const fresh=await getSessionUser();
+      if(!fresh){location.replace('/login.html');return;}
+      if(fresh.Role!==user.Role||fresh.UserID!==user.UserID||fresh.Username!==user.Username)location.reload();
+    }finally{busy=false;}
+  }
+  setInterval(refreshIdentity,5000);
+  window.addEventListener('focus',refreshIdentity);
+}
+initialize();

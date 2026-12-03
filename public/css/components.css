@@ -13,6 +13,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 10px;
   background: var(--surface);
+  color: var(--text);
   outline: none;
 }
 
@@ -35,11 +36,11 @@
   cursor: pointer;
 }
 
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary { background: var(--button-accent); color: #fff; }
+.btn-primary:hover { background: var(--button-accent-hover); }
 .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
 .btn-ghost { background: transparent; color: var(--text-secondary); border-radius: var(--radius-sm); }
-.btn-ghost:hover { background: rgba(0, 0, 0, 0.05); color: var(--text); }
+.btn-ghost:hover { background: var(--hover); color: var(--text); }
 .btn-sm { padding: 6px 10px; font-size: 12px; }
 .btn-full { width: 100%; }
 
@@ -80,9 +81,21 @@
   bottom: 24px;
   right: 24px;
   background: var(--text);
-  color: #fff;
+  color: var(--inverse-text);
   padding: 10px 18px;
   border-radius: 999px;
   font-size: 13px;
   z-index: 200;
 }
+
+/* Unified account management */
+.account-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.account-heading h2{font-size:20px;margin:0 0 6px}.account-heading p,.account-muted{color:var(--text-secondary);font-size:13px;margin:0}
+.account-search{max-width:360px;margin-bottom:18px}.account-table-wrap{overflow-x:auto}.account-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.account-table th,.account-table td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:middle}.account-table th{color:var(--text-secondary);font-size:12px}
+.account-actions{display:flex;flex-wrap:wrap;gap:5px}.account-role{display:inline-block;padding:4px 9px;border-radius:6px;background:#e9ecef;color:#374151;font-weight:600}.account-role.admin{background:#fff0d2;color:#805000}.account-role.manager{background:#e2ecff;color:#204d98}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+:root[data-theme="dark"] .account-role { background: #34413d; color: #d7e1dc; }
+:root[data-theme="dark"] .account-role.admin { background: #4a3820; color: #efbc75; }
+:root[data-theme="dark"] .account-role.manager { background: #293c58; color: #abcaff; }

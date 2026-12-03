@@ -22,7 +22,7 @@ body {
 }
 
 .sidebar {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--sidebar-bg);
   backdrop-filter: blur(20px);
   border-right: 1px solid var(--border);
   padding: 24px 16px;
@@ -45,7 +45,7 @@ body {
   height: 32px;
   border-radius: 9px;
   background: var(--text);
-  color: #fff;
+  color: var(--inverse-text);
   display: grid;
   place-items: center;
   font-weight: 600;
@@ -73,7 +73,7 @@ body {
   cursor: pointer;
 }
 
-.nav-item:hover { background: rgba(0, 0, 0, 0.04); color: var(--text); }
+.nav-item:hover { background: var(--hover); color: var(--text); }
 .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
 .sidebar-footer {
@@ -104,3 +104,6 @@ body {
 .page-title { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
 .page-subtitle { color: var(--text-secondary); margin-top: 4px; }
 .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+.shell-theme-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.shell-theme-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
