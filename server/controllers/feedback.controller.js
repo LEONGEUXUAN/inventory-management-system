@@ -1,33 +1,40 @@
-// Feedback Controller — [Kar Kit]
+const pool = require("../config/db");
+const feedbackService = require("../services/feedback.service");
 
 exports.getFeedback = async (req, res, next) => {
   try {
-    res.json({ data: [], message: "TODO: Implement getFeedback" });
+    return res.json(await feedbackService.listFeedback(pool));
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
 exports.createFeedback = async (req, res, next) => {
   try {
-    res.status(501).json({ message: "TODO: Implement createFeedback" });
+    const authenticatedUserId = String(req.session.user.id);
+    const result = await feedbackService.changeFeedback(pool, "create", null, {
+      ...req.body,
+      submittedBy: authenticatedUserId,
+      userId: authenticatedUserId
+    });
+    return res.status(201).json(result);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
 exports.updateFeedback = async (req, res, next) => {
   try {
-    res.status(501).json({ message: "TODO: Implement updateFeedback" });
+    return res.json(await feedbackService.changeFeedback(pool, "update", req.params.id, req.body));
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
 exports.deleteFeedback = async (req, res, next) => {
   try {
-    res.status(501).json({ message: "TODO: Implement deleteFeedback" });
+    return res.json(await feedbackService.changeFeedback(pool, "delete", req.params.id, req.body));
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };

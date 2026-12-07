@@ -1,9 +1,0 @@
-/* Dedicated styles for Warehouse X/Y/Width/Height grid map */
-.warehouse-grid-container {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  min-height: 360px;
-  padding: 16px;
-}

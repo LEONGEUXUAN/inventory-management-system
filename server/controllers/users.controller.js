@@ -27,6 +27,7 @@ function userFromRow(row) {
 }
 
 async function nextUserId(executor = pool) {
+  // User IDs follow the existing U001 format.
   const [rows] = await executor.execute(
     "SELECT COALESCE(MAX(CAST(SUBSTRING(UserID, 2) AS UNSIGNED)), 0) + 1 AS nextNumber FROM Users"
   );
@@ -38,11 +39,10 @@ async function nextUserId(executor = pool) {
 async function findUser(id, executor = pool) {
   const [rows] = await executor.execute(
     `SELECT u.UserID, u.Username, u.Role, u.Status,
-            COUNT(st.TransactionID) AS transactionCount
+            (SELECT COUNT(*) FROM StockTransaction legacy WHERE legacy.UserID = u.UserID) +
+            (SELECT COUNT(*) FROM stock_transaction modern WHERE modern.recorded_by = u.UserID) AS transactionCount
        FROM Users u
-       LEFT JOIN StockTransaction st ON st.UserID = u.UserID
-      WHERE u.UserID = ?
-      GROUP BY u.UserID, u.Username, u.Role, u.Status`,
+      WHERE u.UserID = ?`,
     [id]
   );
   return rows[0];
@@ -53,15 +53,24 @@ async function listUsers(executor = pool, id = null) {
   const params = id ? [id] : [];
   const [rows] = await executor.execute(
     `SELECT u.UserID, u.Username, u.Role, u.Status,
-            COUNT(st.TransactionID) AS transactionCount
+            (SELECT COUNT(*) FROM StockTransaction legacy WHERE legacy.UserID = u.UserID) +
+            (SELECT COUNT(*) FROM stock_transaction modern WHERE modern.recorded_by = u.UserID) AS transactionCount
        FROM Users u
-       LEFT JOIN StockTransaction st ON st.UserID = u.UserID
        ${where}
-      GROUP BY u.UserID, u.Username, u.Role, u.Status
       ORDER BY CAST(SUBSTRING(u.UserID, 2) AS UNSIGNED)`,
     params
   );
   return rows;
+}
+
+async function countUserTransactions(id, executor = pool) {
+  const [rows] = await executor.execute(
+    `SELECT
+       (SELECT COUNT(*) FROM StockTransaction WHERE UserID = ?) +
+       (SELECT COUNT(*) FROM stock_transaction WHERE recorded_by = ?) AS transactionCount`,
+    [id, id]
+  );
+  return Number(rows[0].transactionCount || 0);
 }
 
 exports.getUsers = async (req, res, next) => {
@@ -133,6 +142,7 @@ exports.updateUser = async (req, res, next) => {
     const existing = await findUser(id);
     if (!existing) return res.status(404).json({ error: "User not found." });
 
+    // Staff updates cannot include identity, role, or status fields.
     const restrictedFields = ["UserID", "userid", "userId", "id", "Role", "role", "Status", "status"];
     if (actor.role === "Staff") {
       if (actor.id !== id) return res.status(403).json({ error: "Staff may only update their own profile." });
@@ -155,8 +165,13 @@ exports.updateUser = async (req, res, next) => {
     if (!username) return res.status(400).json({ error: "Username is required." });
     if (!["Admin", "Staff"].includes(role)) return res.status(400).json({ error: "Role must be Admin or Staff." });
     if (!["Active", "Inactive"].includes(status)) return res.status(400).json({ error: "Status must be Active or Inactive." });
-    if (id === actor.id && status === "Inactive") {
-      return res.status(400).json({ error: "Cannot deactivate your own account." });
+    if (actor.role === "Admin" && id === actor.id && existing.Role === "Admin" && role !== "Admin") {
+      return res.status(400).json({ error: "You cannot change your own Admin role. Ask another administrator to change it." });
+    }
+    if (id === actor.id && status !== existing.Status) {
+      return res.status(400).json({
+        error: status === "Inactive" ? "Cannot deactivate your own account." : "You cannot change your own account status."
+      });
     }
     if (passwordValue !== undefined && String(passwordValue) !== "" && String(passwordValue).length < 8) {
       return res.status(400).json({ error: "Password must be at least 8 characters." });
@@ -169,11 +184,8 @@ exports.updateUser = async (req, res, next) => {
     if (duplicates.length) return res.status(409).json({ error: "Username already exists." });
 
     if (status === "Inactive" && existing.Status !== "Inactive") {
-      const [transactionRows] = await pool.execute(
-        "SELECT COUNT(*) AS transactionCount FROM StockTransaction WHERE UserID = ?",
-        [id]
-      );
-      if (Number(transactionRows[0].transactionCount) > 0) {
+      // Retain accounts referenced by stock history.
+      if (await countUserTransactions(id) > 0) {
         return res.status(400).json({ error: "Cannot deactivate user with existing stock transactions." });
       }
     }
@@ -212,13 +224,11 @@ exports.deactivateUser = async (req, res, next) => {
     const id = req.params.id;
     const existing = await findUser(id);
     if (!existing) return res.status(404).json({ error: "User not found." });
+    // Prevent the current administrator from locking themselves out.
     if (id === req.session.user.id) return res.status(400).json({ error: "Cannot deactivate your own account." });
 
-    const [rows] = await pool.execute(
-      "SELECT COUNT(*) AS transactionCount FROM StockTransaction WHERE UserID = ?",
-      [id]
-    );
-    if (Number(rows[0].transactionCount) > 0) {
+    // Retain accounts referenced by stock history.
+    if (await countUserTransactions(id) > 0) {
       return res.status(400).json({ error: "Cannot deactivate user with existing stock transactions." });
     }
 

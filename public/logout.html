@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Signed out · stockroom.</title>
-  <link rel="stylesheet" href="css/variables.css" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/pages/login.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/login.css" />
 </head>
 <body class="logout-page">
   <main class="logout-layout">
@@ -23,7 +22,6 @@
   </main>
 
   <script>
-    // Clear any client-side state if this page is opened directly.
     sessionStorage.clear();
     localStorage.removeItem("stockroom_session");
   </script>

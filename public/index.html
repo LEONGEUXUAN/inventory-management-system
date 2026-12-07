@@ -4,60 +4,69 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>stockroom. · Operations Workspace</title>
-  <link rel="stylesheet" href="css/variables.css" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/components.css" />
-  <link rel="stylesheet" href="css/pages/users-suppliers.css" />
-  <link rel="stylesheet" href="css/pages/warehouse-grid.css" />
-  <link rel="stylesheet" href="css/pages/operations.css" />
-  <link rel="stylesheet" href="css/pages/saas-shell.css" />
+  <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m4.3 7.6 7.7 4.5 7.7-4.5M12 12.1v9"/></svg></div>
         <div>
           <div class="brand-name">stockroom.</div>
-          <div class="brand-sub">Operations Workspace</div>
         </div>
       </div>
 
       <nav class="nav" id="sidebar-nav">
-        <button class="nav-item active" data-route="users"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a3.5 3.5 0 0 1 0 6.8M17 14.5a3.5 3.5 0 0 1 3 3V20"/></svg></span><span>Users</span></button>
-        <button class="nav-item" data-route="suppliers"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></span><span>Suppliers</span></button>
-        <button class="nav-item" data-route="goods"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Zm0 0v10l8 4 8-4V7m-8 4v10"/></svg></span><span>Goods</span></button>
-        <button class="nav-item" data-route="warehouse"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-6 9 6v11M7 20v-6h10v6M9 10h.01M15 10h.01M12 14h.01"/></svg></span><span>Warehouses</span></button>
-        <button class="nav-item" data-route="transactions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5M8 18h3"/></svg></span><span>Transactions</span></button>
-        <button class="nav-item" data-route="feedback"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg></span><span>Feedback</span></button>
+        <div class="nav-section-label">WORKSPACE</div>
+        <button type="button" class="nav-subitem nav-home-item" data-sub="overview"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/></svg></span><span>Overview</span></button>
+        <div class="nav-section-label">MODULES</div>
+        <div class="nav-group" data-route="goods">
+          <button type="button" class="nav-parent" data-route="goods" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Zm0 0v10l8 4 8-4V7m-8 4v10"/></svg></span><span class="nav-label">Goods Checking &amp; Management</span></button>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="view-goods">View Goods</button><button type="button" class="nav-subitem" data-sub="add-goods" data-admin-only>Add Goods</button><button type="button" class="nav-subitem" data-sub="edit-goods">Edit / Check Stock via View Goods</button></div>
+        </div>
+        <div class="nav-group" data-route="warehouse">
+          <button type="button" class="nav-parent" data-route="warehouse" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-6 9 6v11M7 20v-6h10v6M9 10h.01M15 10h.01M12 14h.01"/></svg></span><span class="nav-label">Warehouse Location Management</span></button>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="warehouse-layout">Warehouse Layout</button></div>
+        </div>
+        <div class="nav-group" data-route="users">
+          <button type="button" class="nav-parent" data-route="users" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a3.5 3.5 0 0 1 0 6.8M17 14.5a3.5 3.5 0 0 1 3 3V20"/></svg></span><span class="nav-label">User Management</span></button>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="user-list" data-admin-only>User Directory</button><button type="button" class="nav-subitem" data-sub="add-user" data-admin-only>Add User</button><button type="button" class="nav-subitem" id="profile-link" data-sub="my-profile">My Profile</button></div>
+        </div>
+        <div class="nav-group" data-route="suppliers">
+          <button type="button" class="nav-parent" data-route="suppliers" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></span><span class="nav-label">Supplier Management</span></button>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="supplier-list">Supplier Directory</button><button type="button" class="nav-subitem" data-sub="add-supplier" data-admin-only>Add Supplier</button><button type="button" class="nav-subitem" data-sub="supplier-rating" data-admin-only>Supplier Performance</button></div>
+        </div>
+        <div class="nav-group" data-route="transactions">
+          <button type="button" class="nav-parent" data-route="transactions" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5M8 18h3"/></svg></span><span class="nav-label">Stock Transaction &amp; Analytic Reports</span></button>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="stock-transactions">Stock Transactions</button><button type="button" class="nav-subitem" data-sub="analytic-reports">Analytic Reports</button></div>
+        </div>
+        <div class="nav-group" data-route="feedback">
+          <button type="button" class="nav-parent" data-route="feedback" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg></span><span class="nav-label">Feedback Module</span></button>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="feedback-list">Feedback</button></div>
+        </div>
       </nav>
 
       <div class="sidebar-footer">
-        <button id="profile-link" class="nav-foot">My profile</button>
-        <button id="logout-btn" class="nav-foot">Sign out</button>
+        <div class="sidebar-account">
+          <div id="profile-avatar" class="profile-avatar" aria-label="Current user">--</div>
+          <div class="sidebar-account-copy">
+            <strong id="current-user-info">Loading account…</strong>
+            <span id="current-user-role" class="account-role"></span>
+          </div>
+        </div>
+        <button id="logout-btn" class="nav-foot logout-link">Log Out</button>
       </div>
     </aside>
 
     <main class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <div class="workspace-breadcrumb">stockroom. <span>/</span> <strong>Operations Workspace</strong></div>
-          <h1 id="page-title" class="page-title">Users</h1>
-          <p id="page-subtitle" class="page-subtitle">Manage system accounts and roles</p>
-        </div>
-        <div class="topbar-right">
-          <div id="current-user-info" class="user-chip">admin_leong · Admin</div>
-          <button id="topbar-logout" class="topbar-link">Sign out</button>
-          <div id="profile-avatar" class="profile-avatar" aria-label="Current user">--</div>
-          <div id="topbar-actions" class="topbar-actions"></div>
-        </div>
+      <header class="workspace-breadcrumb">
+        <div class="breadcrumb-copy"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong id="current-module-title">Loading…</strong></div>
+        <div class="workspace-status"><span class="status-dot" aria-hidden="true"></span><span>Main warehouse</span><span class="status-divider">•</span><span>Connected</span></div>
       </header>
-
       <section id="view-container" class="view-container"></section>
     </main>
   </div>
 
-  <!-- Shared Modal -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
@@ -68,9 +77,8 @@
     </div>
   </div>
 
-  <!-- Shared Toast -->
   <div id="toast" class="toast hidden" role="alert" aria-live="polite" aria-atomic="true"></div>
 
-  <script type="module" src="js/core/router.js"></script>
+  <script type="module" src="js/router.js"></script>
 </body>
 </html>

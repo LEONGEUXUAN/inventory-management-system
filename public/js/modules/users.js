@@ -1,19 +1,17 @@
-import { api } from "../core/api.js";
-import { getCachedUser, getUserInitials, setSessionUser } from "../core/auth.js";
-import { closeModal, escapeHtml, openModal, setInlineError, showToast } from "../core/ui.js";
+import { api, closeModal, escapeHtml, getCachedUser, getUserInitials, openModal, renderError, setInlineError, setSessionUser, showToast } from "../utils.js";
+
+function setBreadcrumb(title, subview) {
+  window.setWorkspaceBreadcrumb?.(title, subview);
+}
 
 function activeUser() {
   return getCachedUser() || { id: "", username: "", role: "Staff", status: "Inactive" };
 }
 
 function userRow(user) {
-  const me = activeUser();
-  const isSelf = user.id === me.id;
-  const hasTransactions = Number(user.transactionCount || 0) > 0;
   const action = user.status === "Inactive"
     ? `<button class="action-link" data-user-action="activate" data-user-id="${escapeHtml(user.id)}">Activate</button>`
-    : `<button class="action-link danger" data-user-action="deactivate" data-user-id="${escapeHtml(user.id)}" ${isSelf ? "disabled" : ""}>Deactivate</button>
-       ${isSelf ? "<span class=\"inline-note\">Cannot deactivate own account</span>" : hasTransactions ? "<span class=\"inline-note\">Has stock transactions</span>" : ""}`;
+    : `<button class="action-link danger" data-user-action="deactivate" data-user-id="${escapeHtml(user.id)}">Deactivate</button>`;
 
   return `<tr>
     <td>${escapeHtml(user.id)}</td>
@@ -22,11 +20,6 @@ function userRow(user) {
     <td><span class="status ${user.status === "Inactive" ? "inactive" : ""}">${escapeHtml(user.status)}</span></td>
     <td><div class="table-actions"><button class="action-link" data-user-action="edit" data-user-id="${escapeHtml(user.id)}">Edit</button>${action}</div></td>
   </tr>`;
-}
-
-function renderError(container, message) {
-  container.innerHTML = `<div class="module-page"><div class="error-text" role="alert">${escapeHtml(message)}</div></div>`;
-  showToast(message, "error");
 }
 
 async function fetchUsers() {
@@ -80,10 +73,8 @@ function bindUserList(container, users) {
 }
 
 export async function renderUsers(container) {
+  setBreadcrumb("User Directory", "user-list");
   const me = activeUser();
-  document.getElementById("topbar-actions").innerHTML = me.role === "Admin"
-    ? `<button id="add-user-button" class="stock-button primary">Add user</button>`
-    : "";
   container.innerHTML = `<div class="module-page"><p class="helper">Loading users…</p></div>`;
 
   try {
@@ -98,12 +89,12 @@ export async function renderUsers(container) {
     const admins = users.filter((user) => user.role === "Admin").length;
     const inactive = total - active;
     container.innerHTML = `<div class="module-page">
-      <div class="module-heading"><div><span class="access-badge">ADMIN ACCESS ONLY</span><span class="eyebrow" style="margin-left:10px;color:#687188;">01 / Directory</span></div></div>
+      <div class="module-header"><div class="module-header-copy"><span class="eyebrow">USER MANAGEMENT</span><h1>Users</h1><p>Manage accounts, roles, and access.</p></div><div class="module-actions">${me.role === "Admin" ? `<button id="add-user-button" class="stock-button primary">+ Add User</button>` : ""}</div></div>
       <div class="stats-grid">
-        <div class="metric-card"><div class="metric-label">Total Users</div><div class="metric-value">${total}</div><div class="metric-note" style="color:#596477;">Registered accounts</div></div>
-        <div class="metric-card"><div class="metric-label">Active Users</div><div class="metric-value">${active}</div><div class="metric-note">${total ? Math.round((active / total) * 100) : 0}% of directory</div></div>
-        <div class="metric-card"><div class="metric-label">Admins</div><div class="metric-value">${admins}</div><div class="metric-note" style="color:#596477;">Full system control</div></div>
-        <div class="metric-card"><div class="metric-label">Inactive Users</div><div class="metric-value">${inactive}</div><div class="metric-note" style="color:#596477;">Suspended access</div></div>
+        <div class="metric-card"><div class="metric-copy"><div class="metric-label">Total Users</div><div class="metric-value">${total}</div></div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+        <div class="metric-card"><div class="metric-copy"><div class="metric-label">Active Users</div><div class="metric-value">${active}</div></div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div>
+        <div class="metric-card"><div class="metric-copy"><div class="metric-label">Admins</div><div class="metric-value">${admins}</div></div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
+        <div class="metric-card"><div class="metric-copy"><div class="metric-label">Inactive Users</div><div class="metric-value">${inactive}</div></div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div>
       </div>
       <div class="search-panel">
         <div class="search-control"><input id="user-search" placeholder="Search by UserID, username, or role..." /></div>
@@ -119,11 +110,11 @@ export async function renderUsers(container) {
 }
 
 function renderAddUser(container) {
-  document.getElementById("topbar-actions").innerHTML = `<button class="stock-button secondary" id="back-users">Back to users</button>`;
+  setBreadcrumb("Add User", "add-user");
   container.innerHTML = `<div class="module-page">
-    <div class="module-heading"><div><span class="eyebrow">User Module /</span><strong style="margin-left:6px;">Add User</strong><h2>Add User</h2></div><span class="access-badge">ID generated by server</span></div>
+    <div class="module-header"><div class="module-header-copy"><span class="eyebrow">USER MANAGEMENT</span><h1>Add User</h1><p>Create an account and assign its workspace access.</p></div><div class="module-actions"><button class="stock-button secondary" id="back-users">Back to users</button></div></div>
     <form class="form-card" id="add-user-form">
-      <h4>Account Credentials</h4><h3>User Profile &amp; Access</h3><p class="form-intro">Create a new operator or administrator account.</p>
+      <h3>Account credentials</h3><p class="form-intro">Create a new operator or administrator account.</p>
       <div class="form-grid">
         <div><label class="form-label">Username <em>*</em></label><input class="stock-input" name="username" maxlength="50" required /></div>
         <div><label class="form-label">Role <em>*</em></label><select class="stock-select" name="role" required><option value="Staff">Staff</option><option value="Admin">Admin</option></select></div>
@@ -172,28 +163,34 @@ async function renderEditUser(container, id) {
     showToast("Staff may only update their own profile.", "error");
     return;
   }
+  const canManageAccess = me.role === "Admin" && me.id !== id;
+  setBreadcrumb(canManageAccess ? "Edit User" : "Edit Profile", canManageAccess ? "user-list" : "my-profile");
 
-  document.getElementById("topbar-actions").innerHTML = `<button class="stock-button secondary" id="back-users">Back</button>`;
   container.innerHTML = `<div class="module-page"><p class="helper">Loading profile…</p></div>`;
   try {
     const response = await api.get(`/api/users/${encodeURIComponent(id)}`);
     const user = response.data;
     const isAdmin = me.role === "Admin";
+    const pageTitle = canManageAccess ? "Edit User" : "Edit Profile";
+    const accessFields = canManageAccess
+      ? `<div><label class="form-label">Role <em>*</em></label><select class="stock-select" name="role" required><option ${user.role === "Staff" ? "selected" : ""}>Staff</option><option ${user.role === "Admin" ? "selected" : ""}>Admin</option></select></div><div><label class="form-label">Status <em>*</em></label><select class="stock-select" name="status" required><option ${user.status === "Active" ? "selected" : ""}>Active</option><option ${user.status === "Inactive" ? "selected" : ""}>Inactive</option></select></div>`
+      : `<div><label class="form-label">Role</label><input class="stock-input" value="${escapeHtml(user.role)}" readonly />${isAdmin ? `<div class="helper">You cannot change your own Admin role.</div>` : ""}</div><div><label class="form-label">Account status</label><input class="stock-input" value="${escapeHtml(user.status)}" readonly />${isAdmin ? `<div class="helper">You cannot change your own account status.</div>` : ""}</div>`;
+    setBreadcrumb(pageTitle, canManageAccess ? "user-list" : "my-profile");
     container.innerHTML = `<div class="module-page">
-      <div class="module-heading"><div><span class="eyebrow">ACCOUNT / PROFILE</span><h2>${isAdmin ? "Update User" : "Edit your profile"}</h2><p>${isAdmin ? "Administrators may update account access." : "Role and status are managed by an administrator."}</p></div></div>
+      <div class="module-header"><div class="module-header-copy"><span class="eyebrow">USER MANAGEMENT</span><h1>${pageTitle}</h1><p>${canManageAccess ? "Update account details and access." : isAdmin ? "Update your own account details." : "Role and status are managed by an administrator."}</p></div><div class="module-actions"><button class="stock-button secondary" id="back-users">Back</button></div></div>
       <form class="form-card" id="edit-user-form">
         <div class="form-grid">
           <div><label class="form-label">User ID</label><input class="stock-input" value="${escapeHtml(user.id)}" readonly /></div>
           <div><label class="form-label">Username <em>*</em></label><input class="stock-input" name="username" value="${escapeHtml(user.username)}" maxlength="50" required /></div>
-          ${isAdmin ? `<div><label class="form-label">Role <em>*</em></label><select class="stock-select" name="role" required><option ${user.role === "Staff" ? "selected" : ""}>Staff</option><option ${user.role === "Admin" ? "selected" : ""}>Admin</option></select></div><div><label class="form-label">Status <em>*</em></label><select class="stock-select" name="status" required><option ${user.status === "Active" ? "selected" : ""}>Active</option><option ${user.status === "Inactive" ? "selected" : ""}>Inactive</option></select></div>` : `<div><label class="form-label">Role</label><input class="stock-input" value="${escapeHtml(user.role)}" readonly /></div><div><label class="form-label">Account status</label><input class="stock-input" value="${escapeHtml(user.status)}" readonly /></div>`}
+          ${accessFields}
           <div class="full"><label class="form-label">New password</label><input class="stock-input" name="password" type="password" minlength="8" placeholder="Leave blank to keep the current password" /></div>
         </div>
         <div class="error-text" id="user-form-error" role="alert" aria-live="assertive" hidden></div>
         <div class="form-actions"><button type="button" class="stock-button secondary" id="cancel-edit-user">Cancel</button><button class="stock-button primary" type="submit">Save changes</button></div>
       </form>
     </div>`;
-    document.getElementById("back-users").addEventListener("click", () => renderUsers(container));
-    document.getElementById("cancel-edit-user").addEventListener("click", () => isAdmin ? renderUsers(container) : renderUserProfile(container));
+    document.getElementById("back-users").addEventListener("click", () => canManageAccess ? renderUsers(container) : renderUserProfile(container));
+    document.getElementById("cancel-edit-user").addEventListener("click", () => canManageAccess ? renderUsers(container) : renderUserProfile(container));
     container.querySelector("#edit-user-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -203,7 +200,7 @@ async function renderEditUser(container, id) {
       const data = new FormData(form);
       const payload = { username: String(data.get("username")).trim() };
       if (data.get("password")) payload.password = data.get("password");
-      if (isAdmin) {
+      if (canManageAccess) {
         payload.role = data.get("role");
         payload.status = data.get("status");
       }
@@ -229,7 +226,10 @@ function confirmDeactivateUser(container, user) {
     user.id === activeUser().id ? "Cannot deactivate your own account." : "",
     hasTransactions ? "User has existing stock transactions." : ""
   ].filter(Boolean);
-  openModal("Deactivate user?", `<div class="confirm-icon" aria-hidden="true"></div><p class="modal-copy">This will set <strong>${escapeHtml(user.username)}</strong>'s status to <strong>Inactive</strong>.</p>${reasons.map((reason) => `<div class="modal-alert" role="alert">${escapeHtml(reason)}</div>`).join("")}<div class="modal-actions"><button id="cancel-deactivate-user" class="stock-button secondary">Cancel</button><button id="confirm-deactivate-user" class="stock-button danger" ${blocked ? "disabled" : ""}>Confirm deactivation</button></div>`);
+  const modalMessage = blocked
+    ? "This account cannot be deactivated."
+    : `This will set <strong>${escapeHtml(user.username)}</strong>'s status to <strong>Inactive</strong>.`;
+  openModal("Deactivate user?", `<div class="confirm-icon" aria-hidden="true"></div><p class="modal-copy">${modalMessage}</p>${reasons.map((reason) => `<div class="modal-alert" role="alert">${escapeHtml(reason)}</div>`).join("")}<div class="modal-actions"><button id="cancel-deactivate-user" class="stock-button secondary">Cancel</button><button id="confirm-deactivate-user" class="stock-button danger" ${blocked ? "disabled" : ""}>Confirm deactivation</button></div>`);
   document.getElementById("cancel-deactivate-user").addEventListener("click", closeModal);
   document.getElementById("confirm-deactivate-user").addEventListener("click", async () => {
     try {
@@ -244,6 +244,7 @@ function confirmDeactivateUser(container, user) {
 }
 
 export async function renderUserProfile(container) {
+  setBreadcrumb("My Profile", "my-profile");
   const me = activeUser();
   if (!me.id) return renderError(container, "No active session was found.");
   container.innerHTML = `<div class="module-page"><p class="helper">Loading profile…</p></div>`;
@@ -251,14 +252,22 @@ export async function renderUserProfile(container) {
     const response = await api.get(`/api/users/${encodeURIComponent(me.id)}`);
     const user = response.data;
     setSessionUser({ ...me, ...user });
-    document.getElementById("topbar-actions").innerHTML = "";
     const scopeCopy = user.role === "Staff"
       ? "You can view and update your own profile details. Directory and system settings are managed by an administrator."
       : "You can manage directory accounts, role assignments, and inventory workspace settings.";
-    container.innerHTML = `<div class="profile-page module-page"><div class="profile-page-header"><div><span class="eyebrow">ACCOUNT / PROFILE</span><h2>Account overview</h2><p>Review your identity, role, and access scope.</p></div><span class="profile-context">Personal workspace</span></div><div class="profile-layout"><section class="profile-panel profile-main-panel"><div class="profile-identity"><div class="profile-avatar-large">${getUserInitials(user.username)}</div><div class="profile-identity-copy"><h3>${escapeHtml(user.username)}</h3><p>${escapeHtml(user.role)} · User ID ${escapeHtml(user.id)}</p></div><span class="status">${escapeHtml(user.status)}</span></div><div class="profile-section-heading"><div><span>Account details</span><small>Directory information</small></div></div><dl class="profile-field-grid"><div><dt>User ID</dt><dd>${escapeHtml(user.id)}</dd></div><div><dt>Username</dt><dd>${escapeHtml(user.username)}</dd></div><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Account status</dt><dd><span class="status">${escapeHtml(user.status)}</span></dd></div></dl><div class="profile-actions"><button class="stock-button danger" id="profile-signout">Sign out</button><button class="stock-button primary" id="profile-edit">Edit profile</button></div></section><aside class="profile-panel profile-side-panel"><div class="profile-side-head"><span class="profile-section-kicker">ACCESS SCOPE</span><span class="status">${escapeHtml(user.status)}</span></div><h3>${escapeHtml(user.role)} access</h3><p>${scopeCopy}</p><dl class="profile-summary-list"><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Directory access</dt><dd>${user.role === "Admin" ? "Full access" : "Restricted"}</dd></div><div><dt>Workspace</dt><dd>stockroom.</dd></div></dl><div class="profile-note">Changes to permissions and account status are recorded in the audit trail.</div></aside></div></div>`;
+    container.innerHTML = `<div class="profile-page module-page"><div class="module-header"><div class="module-header-copy"><span class="eyebrow">USER MANAGEMENT</span><h1>My Profile</h1><p>Review your identity, role, and access scope.</p></div></div><div class="profile-layout"><section class="profile-panel profile-main-panel"><div class="profile-identity"><div class="profile-avatar-large">${getUserInitials(user.username)}</div><div class="profile-identity-copy"><h3>${escapeHtml(user.username)}</h3><p>${escapeHtml(user.role)} · User ID ${escapeHtml(user.id)}</p></div><span class="status">${escapeHtml(user.status)}</span></div><div class="profile-section-heading"><div><span>Account details</span><small>Directory information</small></div></div><dl class="profile-field-grid"><div><dt>User ID</dt><dd>${escapeHtml(user.id)}</dd></div><div><dt>Username</dt><dd>${escapeHtml(user.username)}</dd></div><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Account status</dt><dd><span class="status">${escapeHtml(user.status)}</span></dd></div></dl><div class="profile-actions"><button class="stock-button danger" id="profile-signout">Sign out</button><button class="stock-button primary" id="profile-edit">Edit profile</button></div></section><aside class="profile-panel profile-side-panel"><div class="profile-side-head"><span class="profile-section-kicker">ACCESS SCOPE</span><span class="status">${escapeHtml(user.status)}</span></div><h3>${escapeHtml(user.role)} access</h3><p>${scopeCopy}</p><dl class="profile-summary-list"><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Directory access</dt><dd>${user.role === "Admin" ? "Full access" : "Restricted"}</dd></div><div><dt>Workspace</dt><dd>stockroom.</dd></div></dl><div class="profile-note">Changes to permissions and account status are recorded in the audit trail.</div></aside></div></div>`;
     document.getElementById("profile-edit").addEventListener("click", () => renderEditUser(container, user.id));
     document.getElementById("profile-signout").addEventListener("click", () => document.getElementById("logout-btn").click());
   } catch (error) {
     renderError(container, error.message || "Unable to load your profile.");
   }
+}
+
+export function renderUserSubView(container, subview) {
+  if (subview === "add-user") {
+    if (activeUser().role !== "Admin") return renderUserProfile(container);
+    return renderAddUser(container);
+  }
+  if (subview === "my-profile") return renderUserProfile(container);
+  return renderUsers(container);
 }

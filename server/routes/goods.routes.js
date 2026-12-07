@@ -3,9 +3,10 @@ const router = express.Router();
 const controller = require("../controllers/goods.controller");
 const { requireAuth, requireAdmin } = require("../middleware/auth.middleware");
 
-router.get("/", requireAuth, controller.getGoods);
-router.post("/", requireAdmin, controller.createGoods);
-router.put("/:id", requireAdmin, controller.updateGoods);
-router.delete("/:id", requireAdmin, controller.deactivateGoods);
+router.get("/goods", requireAuth, controller.getGoods);
+router.get("/snapshot", requireAuth, controller.getSnapshot);
+router.post("/goods", requireAdmin, controller.createGoods);
+router.put("/goods/:id", requireAdmin, controller.updateGoods);
+router.delete("/goods/:id", requireAdmin, controller.deactivateGoods);
 
 module.exports = router;

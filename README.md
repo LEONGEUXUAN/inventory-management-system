@@ -6,9 +6,9 @@ Three-tier web-based Inventory Management System built with **HTML / CSS / Vanil
 
 | Member | Modules In-Charge | Frontend Files | Backend Files |
 | :--- | :--- | :--- | :--- |
-| **Leong Eu Xuan** | User Module & Supplier Module (+ Performance Rating) | `public/js/modules/users.js`, `suppliers.js` | `server/routes/users.routes.js`, `suppliers.routes.js` & controllers |
-| **Lee Wen Tao** | Warehouse Location & Goods Management | `public/js/modules/warehouse.js`, `goods.js` | `server/routes/warehouse.routes.js`, `goods.routes.js` & controllers |
-| **Hoi Kar Kit** | Stock Transaction & Reporting + Feedback | `public/js/modules/transactions.js`, `feedback.js` | `server/routes/transactions.routes.js`, `feedback.routes.js` & controllers |
+| **Leong Eu Xuan** | User Module & Supplier Module (+ Performance Rating) | `public/js/modules/users.js`, `public/js/modules/suppliers.js` | User and supplier routes/controllers |
+| **Lee Wen Tao** | Warehouse Location & Goods Management | `public/views/goods.html` / `goods.js`, `public/views/warehouse.html` / `warehouse.js` | Goods and warehouse routes/controllers/services |
+| **Hoi Kar Kit** | Stock Transaction & Reporting + Feedback | `public/views/transactions.html` / `transactions.js`, `public/views/feedback.html` / `feedback.js` | Transaction and feedback routes/controllers/services |
 
 ## Quick Start
 
@@ -31,14 +31,40 @@ Three-tier web-based Inventory Management System built with **HTML / CSS / Vanil
 
 ```text
 inventory-management-system/
-├─ public/                 # Frontend pages, styles, shared UI, and modules
-│  ├─ css/                 # Global styles and page-level styles
-│  ├─ js/core/             # API, authentication, routing, and UI helpers
-│  └─ js/modules/          # User, supplier, goods, warehouse, transaction, and feedback modules
-├─ server/                 # Express app, routes, controllers, middleware, and DB config
-├─ database/               # MySQL schema and seed data
-├─ .env.example            # Required environment variable template
-├─ package.json            # Scripts and dependencies
+├─ public/
+│  ├─ css/
+│  │  ├─ app.css                      # Shared styles in their original cascade order
+│  │  ├─ login.css
+│  │  └─ views.css                    # Iframe module styling
+│  ├─ js/
+│  │  ├─ router.js                    # Master shell routing
+│  │  ├─ utils.js                     # API, auth, UI, and iframe helpers
+│  │  └─ modules/                     # Native Users and Suppliers modules
+│  ├─ views/                          # Iframe host, module pages, and static assets
+│  │  ├─ host.html
+│  │  ├─ host.js
+│  │  ├─ shared-db.js
+│  │  ├─ default.svg
+│  │  ├─ {goods,warehouse,transactions,feedback}.html
+│  │  └─ {goods,warehouse,transactions,feedback}.js
+│  ├─ index.html
+│  ├─ login.html
+│  └─ logout.html
+├─ server/
+│  ├─ config/                         # MySQL connection pool
+│  ├─ controllers/
+│  ├─ middleware/
+│  ├─ routes/
+│  ├─ services/
+│  │  ├─ goods.service.js
+│  │  ├─ warehouse.service.js
+│  │  ├─ transactions.service.js
+│  │  └─ feedback.service.js
+│  └─ app.js
+├─ database/                          # MySQL schema and demo seed data
+├─ .env.example                       # Sanitized environment variable template
+├─ package.json
+├─ package-lock.json
 └─ README.md
 ```
 

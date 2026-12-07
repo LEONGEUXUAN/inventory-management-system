@@ -1,0 +1,255 @@
+<!-- transactions & analytic reports module: loaded once by index.html -->
+<section class="page" hidden id="transactions">
+ <div class="heading">
+  <div>
+   <p class="eyebrow" id="transactionsEyebrow">STOCK TRANSACTION &amp; ANALYTIC REPORTS</p>
+   <h1 id="transactionsTitle">Stock Transactions</h1>
+   <p class="muted" id="transactionsSubtitle">Record, inspect, and audit stock-in, stock-out, and rack transfer movements.</p>
+  </div>
+  <div class="toolbar-actions">
+   <div class="view-switch" role="tablist" aria-label="Module mode">
+    <button type="button" id="txTabTransactions" role="tab" aria-selected="true" aria-pressed="true">Transactions</button>
+    <button type="button" id="txTabReports" role="tab" aria-selected="false" aria-pressed="false">Analytic Reports</button>
+   </div>
+   <button class="primary" id="txAddButton" type="button">
+    <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+    Add transaction
+   </button>
+  </div>
+ </div>
+
+ <!-- VIEW 1: STOCK TRANSACTIONS -->
+ <div id="txView">
+  <p class="muted">MySQL transaction ledger · <button type="button" id="txRefresh">Refresh transactions</button></p>
+  <p class="error" hidden id="txWarning" role="alert"></p>
+
+  <div class="metrics">
+   <div class="metric">
+    <div><span class="muted">Total records</span><strong id="txTotalCount">0</strong></div>
+    <div class="metric-icon"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"></path></svg></div>
+   </div>
+   <div class="metric">
+    <div><span class="muted">Stock-in units</span><strong id="txStockInUnits">0</strong></div>
+    <div class="metric-icon"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"></path></svg></div>
+   </div>
+   <div class="metric">
+    <div><span class="muted">Stock-out units</span><strong id="txStockOutUnits">0</strong></div>
+    <div class="metric-icon"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16"></path></svg></div>
+   </div>
+   <div class="metric">
+    <div><span class="muted">Internal transfers</span><strong id="txTransferCount">0</strong></div>
+    <div class="metric-icon"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 9h6M9 15h6"/></svg></div>
+   </div>
+  </div>
+
+  <div class="toolbar">
+   <label class="search-box">
+    <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+    <input aria-label="Search transactions" id="txSearch" autocomplete="off" placeholder="Search ID, goods, rack, staff or remarks..." type="search"/>
+   </label>
+   <div class="toolbar-actions">
+    <button class="danger" hidden id="txBulkDelete" type="button">Delete selected (0)</button>
+    <select aria-label="Filter transaction type" id="txTypeFilter">
+     <option value="all">All types</option>
+     <option value="Stock-in">Stock-in</option>
+     <option value="Stock-out">Stock-out</option>
+     <option value="Transfer">Transfer</option>
+    </select>
+    <select aria-label="Sort transactions" id="txSort">
+     <option value="newest">Newest first</option>
+     <option value="oldest">Oldest first</option>
+     <option value="qty_desc">Highest quantity</option>
+     <option value="goods_asc">Goods name (A–Z)</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="list-heading muted">
+   <span id="txCount">0 transactions found</span>
+   <span>Click any row ID to inspect, edit, or delete</span>
+  </div>
+
+  <div class="rack-table-wrap">
+   <table class="rack-table" aria-label="Stock transactions">
+    <thead>
+     <tr>
+      <th class="tx-check-col"><input aria-label="Select all visible transactions" id="txSelectAll" type="checkbox"/></th>
+      <th>Transaction ID</th>
+      <th>Date &amp; Time</th>
+      <th>Type</th>
+      <th>Goods</th>
+      <th>From</th>
+      <th>To</th>
+      <th class="rack-number">Quantity</th>
+      <th>Recorded by</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="txTableBody"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <!-- VIEW 2: ANALYTIC REPORTS -->
+ <div id="reportsView" hidden>
+  <p class="muted">Live database analytics · <button type="button" id="repRefresh">Refresh report history</button></p>
+  <p class="error" hidden id="repWarning" role="alert"></p>
+
+  <form class="metric settings-panel rep-controls" id="repForm" autocomplete="off">
+   <h2>Generate report &amp; analytics</h2>
+   <p class="muted">Select a report category and sort order, generate live metrics from MySQL, or export to CSV.</p>
+   <div class="form-grid" style="margin-top:14px;">
+    <label>Report type
+     <select id="repType">
+      <option value="Stock Movement Summary">Stock Movement Summary</option>
+      <option value="Inventory Stock &amp; Alerts">Inventory Stock &amp; Alerts</option>
+      <option value="Warehouse Rack Utilization">Warehouse Rack Utilization</option>
+     </select>
+    </label>
+    <label>Sort results by
+     <select id="repSort"></select>
+    </label>
+   </div>
+   <div class="dimension-fields" id="repDateFilters">
+    <label>From date (optional)<input id="repFromDate" type="date"/></label>
+    <label>To date (optional)<input id="repToDate" type="date"/></label>
+    <label>Generated by *<input id="repRecordedBy" maxlength="100" value="Administrator" required/></label>
+   </div>
+   <div class="backup-actions">
+    <button class="primary" id="repGenerateBtn" type="submit">Generate report</button>
+    <button id="repExportBtn" type="button" disabled>Export CSV</button>
+   </div>
+  </form>
+
+  <div class="metrics" id="repMetrics" hidden>
+   <div class="metric"><div><span class="muted" id="repM1Label">Metric 1</span><strong id="repM1Value">0</strong></div></div>
+   <div class="metric"><div><span class="muted" id="repM2Label">Metric 2</span><strong id="repM2Value">0</strong></div></div>
+   <div class="metric"><div><span class="muted" id="repM3Label">Metric 3</span><strong id="repM3Value">0</strong></div></div>
+   <div class="metric"><div><span class="muted" id="repM4Label">Metric 4</span><strong id="repM4Value">0</strong></div></div>
+  </div>
+
+  <div class="metric settings-panel" id="repChartCard" hidden>
+   <h3 id="repChartTitle" style="margin:0 0 12px;font-size:15px;">Visual breakdown</h3>
+   <div id="repChartBars" class="rep-bars"></div>
+  </div>
+
+  <div class="list-heading muted" id="repResultHeader" hidden>
+   <b id="repResultTitle" style="color:var(--text);">Report output</b>
+   <span id="repResultMeta"></span>
+  </div>
+  <div class="rack-table-wrap" id="repTableWrap" hidden>
+   <table class="rack-table" aria-label="Generated report data">
+    <thead id="repTableHead"></thead>
+    <tbody id="repTableBody"></tbody>
+   </table>
+  </div>
+
+  <div class="list-heading muted" style="margin-top:28px;">
+   <b style="color:var(--text);">Generated report log</b>
+   <span id="repHistoryCount">0 reports logged</span>
+  </div>
+  <div class="rack-table-wrap">
+   <table class="rack-table" aria-label="Generated report history">
+    <thead>
+     <tr>
+      <th>Report ID</th>
+      <th>Report type</th>
+      <th>Sort order</th>
+      <th class="rack-number">Rows</th>
+      <th>Generated by</th>
+      <th>Generated date</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="repHistoryBody"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- TRANSACTION DRAWER (ADD / VIEW / UPDATE / DELETE) -->
+<div class="overlay" hidden id="txOverlay">
+ <aside aria-labelledby="txDrawerTitle" aria-modal="true" class="drawer" role="dialog">
+  <div class="drawer-heading">
+   <h2 id="txDrawerTitle">Add stock transaction</h2>
+   <button aria-label="Close" id="txClose" type="button">×</button>
+  </div>
+
+  <div hidden id="txDetailPanel">
+   <div id="txDetailFields"></div>
+   <div class="form-actions">
+    <button class="danger" id="txDelete" type="button">Delete record</button>
+    <button class="primary" id="txEdit" type="button">Update details</button>
+   </div>
+   <p class="error" id="txDetailError" role="alert"></p>
+  </div>
+
+  <form hidden id="txForm" autocomplete="off">
+   <p class="muted intro">Record a stock movement. Inventory stock levels and rack allocations update automatically in MySQL.</p>
+   <div class="form-grid">
+    <label>Transaction ID<input id="txID" readonly/></label>
+    <label id="txDateLabel" hidden>Processed date<input id="txDate" readonly/></label>
+   </div>
+   <div class="form-grid">
+    <label>Transaction type *
+     <select id="txType" required>
+      <option value="Stock-in">Stock-in (Receive)</option>
+      <option value="Stock-out">Stock-out (Dispatch)</option>
+      <option value="Transfer">Transfer (Move)</option>
+     </select>
+    </label>
+    <label>Recorded by *
+     <input id="txRecordedBy" maxlength="100" placeholder="e.g. Admin / Staff name" required/>
+    </label>
+   </div>
+   <label>Goods item *
+    <select id="txGoods" required></select>
+   </label>
+   <p class="muted" id="txGoodsHint" style="font-size:12px;margin:-8px 0 12px;"></p>
+
+   <label id="txSourceField">Source location *
+    <select id="txSource"></select>
+   </label>
+   <label id="txDestField">Destination location *
+    <select id="txDest"></select>
+   </label>
+
+   <div class="rack-quantity-field">
+    <label for="txQty">Quantity *</label>
+    <div class="rack-quantity-controls">
+     <input id="txQty" type="number" min="1" max="999999999" step="1" required/>
+     <button type="button" id="txMax">Max</button>
+    </div>
+    <small class="muted" id="txQtyHint"></small>
+   </div>
+
+   <label style="margin-top:14px;">Remarks (optional)
+    <textarea id="txRemarks" maxlength="255" rows="3" placeholder="Supplier batch, order reference, or reason..."></textarea>
+   </label>
+   <p class="muted feedback-count" id="txRemarksCount">0 / 255</p>
+   <p class="error" id="txFormError" role="alert"></p>
+   <div class="form-actions">
+    <button class="danger" hidden id="txFormDelete" type="button">Delete</button>
+    <button id="txCancel" type="button">Cancel</button>
+    <button class="primary" id="txSave" type="submit">Save transaction</button>
+   </div>
+  </form>
+ </aside>
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="overlay" hidden id="txConfirmOverlay">
+ <div aria-labelledby="txConfirmTitle" aria-modal="true" class="confirm-dialog" role="dialog">
+  <div class="drawer-heading">
+   <h2 id="txConfirmTitle">Confirm deletion</h2>
+   <button aria-label="Close" id="txConfirmClose" type="button">×</button>
+  </div>
+  <p id="txConfirmMessage"></p>
+  <p class="muted" style="font-size:13px;margin-top:8px;">Associated inventory totals and rack allocations will be automatically reverted.</p>
+  <p class="error" id="txConfirmError" role="alert"></p>
+  <div class="form-actions">
+   <button id="txConfirmCancel" type="button">Cancel</button>
+   <button class="danger" id="txConfirmYes" type="button">Delete record</button>
+  </div>
+ </div>
+</div>

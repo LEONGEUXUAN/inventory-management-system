@@ -35,6 +35,9 @@ function supplierFromRow(row) {
     address: row.Address,
     status: row.Status,
     averageRating: row.averageRating === null || row.averageRating === undefined ? null : Number(row.averageRating),
+    lowRating: row.unroundedAverageRating !== null && row.unroundedAverageRating !== undefined
+      ? Number(row.unroundedAverageRating) < 2.0
+      : row.averageRating !== null && row.averageRating !== undefined && Number(row.averageRating) < 2.0,
     evaluationCount: Number(row.evaluationCount || 0),
     linkedGoodsCount: Number(row.linkedGoodsCount || 0)
   };
@@ -54,6 +57,7 @@ function evaluationFromRow(row) {
 }
 
 async function nextSupplierId(executor = pool) {
+  // Supplier IDs follow the existing S001 format.
   const [rows] = await executor.execute(
     "SELECT COALESCE(MAX(CAST(SUBSTRING(SupplierID, 2) AS UNSIGNED)), 0) + 1 AS nextNumber FROM Suppliers"
   );
@@ -63,6 +67,7 @@ async function nextSupplierId(executor = pool) {
 }
 
 async function nextEvaluationId(executor = pool) {
+  // Evaluation IDs follow the existing E001 format.
   const [rows] = await executor.execute(
     "SELECT COALESCE(MAX(CAST(SUBSTRING(EvaluationID, 2) AS UNSIGNED)), 0) + 1 AS nextNumber FROM SupplierEvaluation"
   );
@@ -73,6 +78,7 @@ async function nextEvaluationId(executor = pool) {
 
 const supplierColumns = `
   s.SupplierID, s.SupplierName, s.ContactPerson, s.Phone, s.Email, s.Address, s.Status,
+  AVG((e.QualityRating + e.DeliverySpeedRating) / 2.0) AS unroundedAverageRating,
   ROUND(AVG((e.QualityRating + e.DeliverySpeedRating) / 2.0), 1) AS averageRating,
   COUNT(e.EvaluationID) AS evaluationCount,
   (SELECT COUNT(*) FROM Goods linkedGoods WHERE linkedGoods.SupplierID = s.SupplierID) AS linkedGoodsCount`;
@@ -113,6 +119,7 @@ function validateSupplierInput(input) {
 }
 
 async function ensureUniqueName(supplierName, supplierId = null, executor = pool) {
+  // Supplier names must be unique regardless of case.
   const params = [supplierName];
   let sql = "SELECT SupplierID FROM Suppliers WHERE LOWER(SupplierName) = LOWER(?)";
   if (supplierId) {
@@ -219,6 +226,7 @@ exports.updateSupplier = async (req, res, next) => {
     await ensureUniqueName(input.supplierName, req.params.id);
 
     if (input.status === "Inactive" && existing.Status !== "Inactive") {
+      // Keep suppliers with assigned goods active.
       const [linkedRows] = await pool.execute(
         "SELECT COUNT(*) AS linkedGoodsCount FROM Goods WHERE SupplierID = ?",
         [req.params.id]
@@ -248,6 +256,7 @@ exports.deactivateSupplier = async (req, res, next) => {
     const existing = await findSupplier(req.params.id);
     if (!existing) return res.status(404).json({ error: "Supplier not found." });
 
+    // Keep suppliers with assigned goods active.
     const [rows] = await pool.execute(
       "SELECT COUNT(*) AS linkedGoodsCount FROM Goods WHERE SupplierID = ?",
       [req.params.id]
@@ -308,6 +317,7 @@ exports.addEvaluation = async (req, res, next) => {
       return res.status(404).json({ error: "Supplier not found." });
     }
 
+    // Only completed Stock-in orders for this supplier can be rated.
     const [orderRows] = await connection.execute(
       `SELECT st.TransactionID
          FROM StockTransaction st
@@ -327,6 +337,7 @@ exports.addEvaluation = async (req, res, next) => {
       "SELECT EvaluationID FROM SupplierEvaluation WHERE TransactionID = ? LIMIT 1",
       [transactionId]
     );
+    // A supply order can be rated only once.
     if (existingRows.length) {
       await connection.rollback();
       return res.status(409).json({ error: "This supply order has already been rated." });
@@ -340,13 +351,16 @@ exports.addEvaluation = async (req, res, next) => {
       [evaluationId, req.params.id, transactionId, req.session.user.id, qualityRating, deliverySpeedRating]
     );
 
+    // Recalculate the mean; scores below 2.0 trigger a warning.
     const [averageRows] = await connection.execute(
-      `SELECT ROUND(AVG((QualityRating + DeliverySpeedRating) / 2.0), 1) AS averageRating
+      `SELECT AVG((QualityRating + DeliverySpeedRating) / 2.0) AS unroundedAverageRating,
+              ROUND(AVG((QualityRating + DeliverySpeedRating) / 2.0), 1) AS averageRating
          FROM SupplierEvaluation
         WHERE SupplierID = ?`,
       [req.params.id]
     );
     const averageRating = Number(averageRows[0].averageRating);
+    const lowRatingWarning = Number(averageRows[0].unroundedAverageRating) < 2.0;
     await connection.commit();
 
     const [evaluationRows] = await pool.execute(
@@ -361,7 +375,7 @@ exports.addEvaluation = async (req, res, next) => {
     return res.status(201).json({
       evaluation: evaluationFromRow(evaluationRows[0]),
       averageRating,
-      lowRatingWarning: averageRating < 2.0
+      lowRatingWarning
     });
   } catch (err) {
     if (connection) {

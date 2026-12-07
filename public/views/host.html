@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stockroom module</title>
+    <link rel="stylesheet" href="/css/views.css" />
+    <style>
+      html, body { min-height: 100%; width: 100%; }
+      body { min-height: 100vh; }
+      #workspace { flex: 1; min-width: 0; }
+      .module-load-error { margin: 28px; padding: 16px; border: 1px solid #dca9a3; border-radius: 8px; color: #9c342b; background: #fff0ef; }
+    </style>
+  </head>
+  <body>
+    <main id="workspace"></main>
+    <div hidden id="module-placeholders"></div>
+    <div hidden id="toast" role="status" aria-live="polite"></div>
+    <dialog id="adminDialog"></dialog>
+    <span id="topTheme" hidden></span>
+    <script type="module" src="/views/host.js"></script>
+  </body>
+</html>

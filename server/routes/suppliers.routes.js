@@ -9,7 +9,6 @@ router.post("/", requireAdmin, controller.createSupplier);
 router.put("/:id", requireAdmin, controller.updateSupplier);
 router.delete("/:id", requireAdmin, controller.deactivateSupplier);
 
-// Unique Feature: Supplier Performance Rating
 router.get("/:id/evaluations", requireAuth, controller.getEvaluations);
 router.post("/:id/evaluations", requireAdmin, controller.addEvaluation);
 

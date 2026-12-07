@@ -1,33 +1,28 @@
-// Warehouse Location Controller — [Wen Tao]
+const pool = require("../config/db");
+const goodsService = require("../services/goods.service");
+const warehouseService = require("../services/warehouse.service");
 
-exports.getLocations = async (req, res, next) => {
+exports.getLayout = async (req, res, next) => {
   try {
-    res.json({ data: [], message: "TODO: Implement getLocations" });
+    const snapshot = await goodsService.snapshot(pool);
+    return res.json(snapshot.layout);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
-exports.createLocation = async (req, res, next) => {
+exports.updateLayout = async (req, res, next) => {
   try {
-    res.status(501).json({ message: "TODO: Implement createLocation" });
+    return res.json(await warehouseService.changeLayout(pool, req.body));
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
-exports.updateLocation = async (req, res, next) => {
+exports.moveGoods = async (req, res, next) => {
   try {
-    res.status(501).json({ message: "TODO: Implement updateLocation" });
+    return res.json(await warehouseService.moveGoods(pool, req.body));
   } catch (err) {
-    next(err);
-  }
-};
-
-exports.deleteLocation = async (req, res, next) => {
-  try {
-    res.status(501).json({ message: "TODO: Implement deleteLocation" });
-  } catch (err) {
-    next(err);
+    return next(err);
   }
 };

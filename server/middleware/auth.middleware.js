@@ -25,6 +25,7 @@ function destroySession(req, res, next, status, message) {
 async function refreshActiveSession(req) {
   if (!req.session || !req.session.user || !req.session.user.id) return null;
 
+  // Reload role and active status so stale sessions lose access promptly.
   const [rows] = await pool.execute(
     "SELECT UserID, Username, Role, Status FROM Users WHERE UserID = ? LIMIT 1",
     [req.session.user.id]

@@ -1,5 +1,3 @@
-// Auth Controller — [Eu Xuan]
-// Implements User Login & User Logout flowcharts.
 const bcrypt = require("bcryptjs");
 const pool = require("../config/db");
 
