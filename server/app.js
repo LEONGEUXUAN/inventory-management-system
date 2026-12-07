@@ -7,14 +7,25 @@ const errorHandler = require("./middleware/error.middleware");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be configured in production.");
+}
+
+const sessionSecret = process.env.SESSION_SECRET || "ims_dev_secret";
+
 // Core middleware
 app.use(express.json());
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || "ims_dev_secret",
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 4 }
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 1000 * 60 * 60 * 4
+    }
   })
 );
 

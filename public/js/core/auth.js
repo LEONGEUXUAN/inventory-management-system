@@ -6,6 +6,12 @@ export function setSessionUser(user) {
   currentUser = user;
 }
 
+export function getUserInitials(username = "") {
+  const parts = String(username).trim().split(/[\s_-]+/).filter(Boolean);
+  if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  return String(username).trim().slice(0, 2).toUpperCase() || "--";
+}
+
 export async function getSessionUser() {
   try {
     const response = await api.get("/api/auth/me");
@@ -24,8 +30,6 @@ export function getCachedUser() {
 export async function logout() {
   try {
     await api.post("/api/auth/logout", {});
-  } catch {
-    // The client must still leave the protected page when the server is unavailable.
   } finally {
     currentUser = null;
     window.location.replace("/logout.html");

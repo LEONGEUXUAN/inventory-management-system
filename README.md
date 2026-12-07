@@ -42,6 +42,4 @@ inventory-management-system/
 └─ README.md
 ```
 
-The application is served from `public/`. The old root-level frontend folders were removed so there is one clear frontend entry point and one clear backend entry point.
-
 The seeded test accounts are `admin` / `admin123` and `staff` / `staff123` after running both SQL files.

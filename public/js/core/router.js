@@ -1,5 +1,5 @@
-import { closeModal } from "./ui.js";
-import { getSessionUser, logout } from "./auth.js";
+import { closeModal, showToast } from "./ui.js";
+import { getSessionUser, getUserInitials, logout } from "./auth.js";
 import { renderUsers, renderUserProfile } from "../modules/users.js";
 import { renderSuppliers } from "../modules/suppliers.js";
 import { renderGoods } from "../modules/goods.js";
@@ -26,7 +26,7 @@ function applyNavPermissions(user) {
   });
 }
 
-function navigate(routeKey) {
+async function navigate(routeKey) {
   const safeRouteKey = sessionUser && ADMIN_ONLY_ROUTES.has(routeKey) && sessionUser.role !== "Admin" ? "goods" : routeKey;
   const route = ROUTES[safeRouteKey] || ROUTES.goods;
   document.getElementById("page-title").textContent = route.title;
@@ -38,13 +38,12 @@ function navigate(routeKey) {
   });
 
   const container = document.getElementById("view-container");
-  route.render(container);
-}
-
-function userInitials(username = "") {
-  const parts = username.trim().split(/[\s_-]+/).filter(Boolean);
-  if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-  return username.trim().slice(0, 2).toUpperCase() || "--";
+  try {
+    await route.render(container);
+  } catch (error) {
+    container.innerHTML = `<div class="module-page"><div class="error-text" role="alert">${error.message || "Unable to load this view."}</div></div>`;
+    showToast(error.message || "Unable to load this view.", "error");
+  }
 }
 
 window.appNavigate = navigate;
@@ -68,6 +67,6 @@ getSessionUser().then((user) => {
   sessionUser = user;
   applyNavPermissions(user);
   document.getElementById("current-user-info").textContent = `${user.username} · ${user.role}`;
-  document.getElementById("profile-avatar").textContent = userInitials(user.username);
+  document.getElementById("profile-avatar").textContent = getUserInitials(user.username);
   navigate(user.role === "Admin" ? "users" : "goods");
 });

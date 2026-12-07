@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS Suppliers (
   Phone         VARCHAR(20)  NOT NULL,
   Email         VARCHAR(100) NOT NULL,
   Address       VARCHAR(255) NOT NULL,
-  Status        VARCHAR(20)  NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive'))
+  Status        VARCHAR(20)  NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive')),
+  CONSTRAINT uq_suppliers_name UNIQUE (SupplierName)
 );
 
 -- 3. Goods Table
