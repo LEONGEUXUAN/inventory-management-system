@@ -1,15 +1,20 @@
 -- =========================================================
 -- Combined demo data for Auth, Users, Suppliers, and team modules
--- Demo credentials: admin / admin123 and staff / staff123
+-- Matched to Test Cases (TC-U-01 ~ TC-U-10 & TC-S-01 ~ TC-S-10)
+-- Demo credentials:
+--   admin01          / Admin@1234 (Admin, Active)
+--   staff01          / Staff@1234 (Staff, Active)
+--   staff_active_tx  / Staff@1234 (Staff, Active, has linked transaction T002)
+--   staff_inactive   / Staff@1234 (Staff, Inactive)
 -- =========================================================
 
 USE ims_db;
 
 INSERT INTO Users (UserID, Username, PasswordHash, Role, Status) VALUES
-('U001', 'admin', '$2a$10$td1vyNFjCYFQq2s1SR6UmeSaZJeVGvwFQZTkc1.vDQDIIyG1WJtzK', 'Admin', 'Active'),
-('U002', 'staff', '$2a$10$9UB4TQmUMYksvIknOt6G.uCMoobuFpACK9z3fnx2i970sFVhD881q', 'Staff', 'Active'),
-('U003', 'staff_free', '$2a$10$9UB4TQmUMYksvIknOt6G.uCMoobuFpACK9z3fnx2i970sFVhD881q', 'Staff', 'Active'),
-('U004', 'staff_inactive', '$2a$10$9UB4TQmUMYksvIknOt6G.uCMoobuFpACK9z3fnx2i970sFVhD881q', 'Staff', 'Inactive')
+('U001', 'admin01', '$2a$10$gp3qquaTVUUsbUZiSmtuEeLO0a1wunH3BilKTaGVJnZcHfhiyBzR6', 'Admin', 'Active'),
+('U002', 'staff01', '$2a$10$uP4qMrEN6V7MKC8VNl9X/ejHI/YDSyAVtXFMGTEcoVk81I0TIADvu', 'Staff', 'Active'),
+('U003', 'staff_active_tx', '$2a$10$uP4qMrEN6V7MKC8VNl9X/ejHI/YDSyAVtXFMGTEcoVk81I0TIADvu', 'Staff', 'Active'),
+('U004', 'staff_inactive', '$2a$10$uP4qMrEN6V7MKC8VNl9X/ejHI/YDSyAVtXFMGTEcoVk81I0TIADvu', 'Staff', 'Inactive')
 ON DUPLICATE KEY UPDATE
   Username = VALUES(Username), PasswordHash = VALUES(PasswordHash),
   Role = VALUES(Role), Status = VALUES(Status);
@@ -55,18 +60,20 @@ INSERT INTO StockTransaction
   (TransactionID, GoodsID, UserID, TransactionType, TransactionDate, Quantity, SourceLocationID, DestinationLocationID, Remarks)
 VALUES
 ('T001', 'G001', 'U001', 'Stock-in', '2026-11-20 10:00:00', 50, NULL, 'L001', 'Initial supplier stock delivery'),
-('T004', 'G002', 'U001', 'Stock-in', '2026-11-24 10:00:00', 30, NULL, 'L002', 'Initial supplier stock delivery'),
-('T005', 'G003', 'U001', 'Stock-in', '2026-11-26 10:00:00', 80, NULL, 'L001', 'Unrated supplier stock delivery demo')
+('T004', 'G002', 'U001', 'Stock-in', '2026-11-24 10:00:00', 30, NULL, 'L002', 'Unrated supplier stock delivery for TC-S-09'),
+('T005', 'G003', 'U001', 'Stock-in', '2026-11-26 10:00:00', 80, NULL, 'L001', 'Unrated supplier stock delivery for TC-S-08')
 ON DUPLICATE KEY UPDATE
   GoodsID = VALUES(GoodsID), UserID = VALUES(UserID), TransactionType = VALUES(TransactionType),
   TransactionDate = VALUES(TransactionDate), Quantity = VALUES(Quantity),
   SourceLocationID = VALUES(SourceLocationID), DestinationLocationID = VALUES(DestinationLocationID), Remarks = VALUES(Remarks);
 
+-- Keep T001 rated (for TC-S-10 duplicate check) and leave T004 unrated (so TC-S-09 can submit low score 1 & 1)
+DELETE FROM SupplierEvaluation WHERE EvaluationID = 'E002';
+
 INSERT INTO SupplierEvaluation
   (EvaluationID, SupplierID, TransactionID, UserID, QualityRating, DeliverySpeedRating, EvaluationDate)
 VALUES
-('E001', 'S001', 'T001', 'U001', 5, 4, '2026-11-21 13:15:00'),
-('E002', 'S002', 'T004', 'U001', 1, 1, '2026-11-25 11:00:00')
+('E001', 'S001', 'T001', 'U001', 5, 4, '2026-11-21 13:15:00')
 ON DUPLICATE KEY UPDATE
   SupplierID = VALUES(SupplierID), TransactionID = VALUES(TransactionID), UserID = VALUES(UserID),
   QualityRating = VALUES(QualityRating), DeliverySpeedRating = VALUES(DeliverySpeedRating), EvaluationDate = VALUES(EvaluationDate);
@@ -101,13 +108,12 @@ INSERT INTO goods_location (goods_id, rack_id, level_no, qty) VALUES
 ('G001','R01',1,30), ('G002','R07',1,20), ('G003','R04',1,40)
 ON DUPLICATE KEY UPDATE qty = VALUES(qty);
 
--- Separate stock_transaction records power team transactions/reports and do not
--- replace the legacy StockTransaction rows used by SupplierEvaluation.
+-- T002 is recorded_by U003 (staff_active_tx) so TC-U-10 Case B blocks deactivation.
 INSERT INTO stock_transaction
   (transaction_id, goods_id, recorded_by, transaction_type, qty, from_rack_id, from_level_no, to_rack_id, to_level_no, remarks, created_at)
 VALUES
 ('T001','G001','U001','Stock-in',20,NULL,NULL,'R01',1,'Demo stock receipt','2026-11-20 10:00:00'),
-('T002','G001','U002','Stock-out',5,'R01',1,NULL,NULL,'Demo issue to operations','2026-11-21 11:00:00'),
+('T002','G001','U003','Stock-out',5,'R01',1,NULL,NULL,'Demo issue by staff_active_tx','2026-11-21 11:00:00'),
 ('T003','G002','U001','Transfer',2,'R07',1,'R08',1,'Demo rack transfer','2026-11-22 12:00:00')
 ON DUPLICATE KEY UPDATE
   goods_id = VALUES(goods_id), recorded_by = VALUES(recorded_by), transaction_type = VALUES(transaction_type),
