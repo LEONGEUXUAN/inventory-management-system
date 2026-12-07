@@ -25,4 +25,23 @@ Three-tier web-based Inventory Management System built with **HTML / CSS / Vanil
    ```bash
    npm run dev
    ```
-   Open `http://localhost:3000` in your browser.
+   Open `http://localhost:3000/login.html` in your browser and sign in with `admin` / `admin123` or `staff` / `staff123`.
+
+## Project Structure
+
+```text
+inventory-management-system/
+├─ public/                 # Frontend pages, styles, shared UI, and modules
+│  ├─ css/                 # Global styles and page-level styles
+│  ├─ js/core/             # API, authentication, routing, and UI helpers
+│  └─ js/modules/          # User, supplier, goods, warehouse, transaction, and feedback modules
+├─ server/                 # Express app, routes, controllers, middleware, and DB config
+├─ database/               # MySQL schema and seed data
+├─ .env.example            # Required environment variable template
+├─ package.json            # Scripts and dependencies
+└─ README.md
+```
+
+The application is served from `public/`. The old root-level frontend folders were removed so there is one clear frontend entry point and one clear backend entry point.
+
+The seeded test accounts are `admin` / `admin123` and `staff` / `staff123` after running both SQL files.

@@ -1,13 +1,18 @@
 -- =========================================================
 -- Initial Seed Data for Testing & Demo
--- Default demo password for bcrypt hash below: "admin123"
+-- Demo credentials: admin / admin123 and staff / staff123
 -- =========================================================
 
 USE ims_db;
 
-INSERT IGNORE INTO Users (UserID, Username, PasswordHash, Role, Status) VALUES
-('U001', 'admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Admin', 'Active'),
-('U002', 'staff01', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Staff', 'Active');
+INSERT INTO Users (UserID, Username, PasswordHash, Role, Status) VALUES
+('U001', 'admin', '$2a$10$td1vyNFjCYFQq2s1SR6UmeSaZJeVGvwFQZTkc1.vDQDIIyG1WJtzK', 'Admin', 'Active'),
+('U002', 'staff', '$2a$10$9UB4TQmUMYksvIknOt6G.uCMoobuFpACK9z3fnx2i970sFVhD881q', 'Staff', 'Active')
+ON DUPLICATE KEY UPDATE
+  Username = VALUES(Username),
+  PasswordHash = VALUES(PasswordHash),
+  Role = VALUES(Role),
+  Status = VALUES(Status);
 
 INSERT IGNORE INTO Suppliers (SupplierID, SupplierName, ContactPerson, Phone, Email, Address, Status) VALUES
 ('S001', 'Apex Logistics Sdn Bhd', 'Ahmad Razak', '+603-88214590', 'sales@apexlogistics.com.my', 'No. 12, Jalan Industri 3, 47100 Puchong, Selangor', 'Active'),

@@ -3,45 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventory Management System</title>
+  <title>stockroom. · Operations Workspace</title>
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages/users-suppliers.css" />
   <link rel="stylesheet" href="css/pages/warehouse-grid.css" />
+  <link rel="stylesheet" href="css/pages/operations.css" />
+  <link rel="stylesheet" href="css/pages/saas-shell.css" />
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">I</div>
+        <div class="brand-mark" aria-hidden="true"></div>
         <div>
-          <div class="brand-name">Inventory</div>
-          <div class="brand-sub">AMCS2194 Group 6</div>
+          <div class="brand-name">stockroom.</div>
+          <div class="brand-sub">Operations Workspace</div>
         </div>
       </div>
 
       <nav class="nav" id="sidebar-nav">
-        <button class="nav-item active" data-route="users">Users</button>
-        <button class="nav-item" data-route="suppliers">Suppliers</button>
-        <button class="nav-item" data-route="goods">Goods</button>
-        <button class="nav-item" data-route="warehouse">Warehouses</button>
-        <button class="nav-item" data-route="transactions">Transactions & Reports</button>
-        <button class="nav-item" data-route="feedback">Feedback</button>
+        <button class="nav-item active" data-route="users"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a3.5 3.5 0 0 1 0 6.8M17 14.5a3.5 3.5 0 0 1 3 3V20"/></svg></span><span>Users</span></button>
+        <button class="nav-item" data-route="suppliers"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></span><span>Suppliers</span></button>
+        <button class="nav-item" data-route="goods"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Zm0 0v10l8 4 8-4V7m-8 4v10"/></svg></span><span>Goods</span></button>
+        <button class="nav-item" data-route="warehouse"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-6 9 6v11M7 20v-6h10v6M9 10h.01M15 10h.01M12 14h.01"/></svg></span><span>Warehouses</span></button>
+        <button class="nav-item" data-route="transactions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5M8 18h3"/></svg></span><span>Transactions</span></button>
+        <button class="nav-item" data-route="feedback"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Zm4 4h8M8 12h5"/></svg></span><span>Feedback</span></button>
       </nav>
 
       <div class="sidebar-footer">
-        <div id="current-user-info" class="user-summary">Not signed in</div>
-        <button id="logout-btn" class="btn-ghost btn-sm">Log Out</button>
+        <button id="profile-link" class="nav-foot">My profile</button>
+        <button id="logout-btn" class="nav-foot">Sign out</button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div>
+        <div class="topbar-left">
+          <div class="workspace-breadcrumb">stockroom. <span>/</span> <strong>Operations Workspace</strong></div>
           <h1 id="page-title" class="page-title">Users</h1>
           <p id="page-subtitle" class="page-subtitle">Manage system accounts and roles</p>
         </div>
-        <div id="topbar-actions" class="topbar-actions"></div>
+        <div class="topbar-right">
+          <div id="current-user-info" class="user-chip">admin_leong · Admin</div>
+          <button id="topbar-logout" class="topbar-link">Sign out</button>
+          <div id="profile-avatar" class="profile-avatar" aria-label="Current user">--</div>
+          <div id="topbar-actions" class="topbar-actions"></div>
+        </div>
       </header>
 
       <section id="view-container" class="view-container"></section>
