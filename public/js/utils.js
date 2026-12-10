@@ -24,6 +24,9 @@ let currentUser = null;
 
 export function setSessionUser(user) {
   currentUser = user;
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    window.dispatchEvent(new CustomEvent("ims-session-user-change", { detail: { user } }));
+  }
 }
 
 export function getUserInitials(username = "") {
@@ -99,6 +102,25 @@ export function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-export function renderTeammateModule(container, moduleName, title, extraClass = "") {
-  container.innerHTML = `<iframe class="teammate-module-frame ${extraClass}" src="/views/host.html?module=${encodeURIComponent(moduleName)}" title="${title}" loading="eager"></iframe>`;
+export function renderTeammateModule(container, moduleName, title, extraClass = "", locateGoodsId = null) {
+  const stockroom = ["goods", "warehouse"].includes(moduleName);
+  const params = new URLSearchParams(stockroom ? { embed: moduleName } : { module: moduleName });
+  if (moduleName === "warehouse" && typeof locateGoodsId === "string") {
+    params.set("locate", locateGoodsId);
+  }
+  const frameUrl = (stockroom ? "/stockroom/?" : "/views/host.html?") + params.toString();
+  container.innerHTML = `<iframe class="teammate-module-frame ${extraClass}" src="${frameUrl.replace(/&/g, "&amp;")}" title="${title}" loading="eager"></iframe>`;
+  if (["goods", "warehouse"].includes(moduleName)) {
+    const frame = container.querySelector("iframe");
+    frame.addEventListener("load", () => {
+      const doc = frame.contentDocument;
+      if (!doc?.body) return;
+      const resize = () => { if(frame.isConnected) frame.style.height = Math.max(740, Math.min(30000, doc.body.scrollHeight)) + "px"; };
+      resize();
+      const observer = new ResizeObserver(resize);
+      observer.observe(doc.body);
+      const cleanup = new MutationObserver(() => { if(!frame.isConnected) {observer.disconnect();cleanup.disconnect();} });
+      cleanup.observe(container,{childList:true});
+    });
+  }
 }

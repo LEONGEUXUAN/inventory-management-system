@@ -81,7 +81,7 @@ const supplierColumns = `
   AVG((e.QualityRating + e.DeliverySpeedRating) / 2.0) AS unroundedAverageRating,
   ROUND(AVG((e.QualityRating + e.DeliverySpeedRating) / 2.0), 1) AS averageRating,
   COUNT(e.EvaluationID) AS evaluationCount,
-  (SELECT COUNT(*) FROM Goods linkedGoods WHERE linkedGoods.SupplierID = s.SupplierID) AS linkedGoodsCount`;
+  (SELECT COUNT(*) FROM goods linkedGoods WHERE linkedGoods.supplier_id = s.SupplierID) AS linkedGoodsCount`;
 
 const supplierGroupBy = `
   s.SupplierID, s.SupplierName, s.ContactPerson, s.Phone, s.Email, s.Address, s.Status`;
@@ -113,8 +113,8 @@ function validateSupplierInput(input) {
   if (!input.supplierName || !input.contactPerson || !input.phone || !input.email || !input.address) {
     throw httpError(400, "SupplierName, ContactPerson, Phone, Email, and Address are required.");
   }
-  if (!PHONE_PATTERN.test(input.phone)) throw httpError(400, "Phone format is invalid.");
-  if (!EMAIL_PATTERN.test(input.email)) throw httpError(400, "Email format is invalid.");
+  if (!PHONE_PATTERN.test(input.phone)) throw httpError(400, "Enter a valid phone number.");
+  if (!EMAIL_PATTERN.test(input.email)) throw httpError(400, "Enter a valid email address.");
   if (!["Active", "Inactive"].includes(input.status)) throw httpError(400, "Status must be Active or Inactive.");
 }
 
@@ -128,7 +128,7 @@ async function ensureUniqueName(supplierName, supplierId = null, executor = pool
   }
   sql += " LIMIT 1";
   const [rows] = await executor.execute(sql, params);
-  if (rows.length) throw httpError(409, "Supplier name already exists.");
+  if (rows.length) throw httpError(409, "Supplier name is already in use.");
 }
 
 async function getEvaluationHistory(supplierId, executor = pool) {
@@ -146,14 +146,14 @@ async function getEvaluationHistory(supplierId, executor = pool) {
 
 async function getSupplyOrders(supplierId, executor = pool) {
   const [rows] = await executor.execute(
-    `SELECT st.TransactionID, st.GoodsID, g.GoodsName, st.Quantity, st.TransactionDate,
+    `SELECT st.transaction_id AS TransactionID, st.goods_id AS GoodsID, g.name AS GoodsName, st.qty AS Quantity, st.created_at AS TransactionDate,
             CASE WHEN e.TransactionID IS NULL THEN 0 ELSE 1 END AS evaluated,
             e.EvaluationID
-       FROM StockTransaction st
-       JOIN Goods g ON g.GoodsID = st.GoodsID
-       LEFT JOIN SupplierEvaluation e ON e.TransactionID = st.TransactionID
-      WHERE g.SupplierID = ? AND st.TransactionType = 'Stock-in'
-      ORDER BY st.TransactionDate DESC, st.TransactionID DESC`,
+       FROM stock_transaction st
+       JOIN goods g ON g.goods_id = st.goods_id
+       LEFT JOIN SupplierEvaluation e ON e.TransactionID = st.transaction_id
+      WHERE st.supplier_id = ? AND st.transaction_type = 'Stock-in'
+      ORDER BY st.created_at DESC, st.transaction_id DESC`,
     [supplierId]
   );
   return rows.map((row) => ({
@@ -210,9 +210,9 @@ exports.createSupplier = async (req, res, next) => {
     );
 
     const row = await findSupplier(supplierId);
-    return res.status(201).json({ data: supplierFromRow(row), message: "Supplier created successfully." });
+    return res.status(201).json({ data: supplierFromRow(row), message: "Supplier added." });
   } catch (err) {
-    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Supplier name already exists."));
+    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Supplier name is already in use."));
     return next(err);
   }
 };
@@ -228,7 +228,7 @@ exports.updateSupplier = async (req, res, next) => {
     if (input.status === "Inactive" && existing.Status !== "Inactive") {
       // Keep suppliers with assigned goods active.
       const [linkedRows] = await pool.execute(
-        "SELECT COUNT(*) AS linkedGoodsCount FROM Goods WHERE SupplierID = ?",
+        "SELECT COUNT(*) AS linkedGoodsCount FROM goods WHERE supplier_id = ?",
         [req.params.id]
       );
       if (Number(linkedRows[0].linkedGoodsCount) > 0) {
@@ -244,9 +244,9 @@ exports.updateSupplier = async (req, res, next) => {
     );
 
     const row = await findSupplier(req.params.id);
-    return res.json({ data: supplierFromRow(row), message: "Supplier updated successfully." });
+    return res.json({ data: supplierFromRow(row), message: "Supplier updated." });
   } catch (err) {
-    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Supplier name already exists."));
+    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Supplier name is already in use."));
     return next(err);
   }
 };
@@ -258,7 +258,7 @@ exports.deactivateSupplier = async (req, res, next) => {
 
     // Keep suppliers with assigned goods active.
     const [rows] = await pool.execute(
-      "SELECT COUNT(*) AS linkedGoodsCount FROM Goods WHERE SupplierID = ?",
+      "SELECT COUNT(*) AS linkedGoodsCount FROM goods WHERE supplier_id = ?",
       [req.params.id]
     );
     if (Number(rows[0].linkedGoodsCount) > 0) {
@@ -267,7 +267,7 @@ exports.deactivateSupplier = async (req, res, next) => {
 
     await pool.execute("UPDATE Suppliers SET Status = 'Inactive' WHERE SupplierID = ?", [req.params.id]);
     const row = await findSupplier(req.params.id);
-    return res.json({ data: supplierFromRow(row), message: "Supplier deactivated successfully." });
+    return res.json({ data: supplierFromRow(row), message: "Supplier deactivated." });
   } catch (err) {
     return next(err);
   }
@@ -297,16 +297,17 @@ exports.addEvaluation = async (req, res, next) => {
     const qualityRating = typeof qualityRaw === "number" && Number.isInteger(qualityRaw) ? qualityRaw : NaN;
     const deliverySpeedRating = typeof deliveryRaw === "number" && Number.isInteger(deliveryRaw) ? deliveryRaw : NaN;
 
-    if (!transactionId) return res.status(400).json({ error: "TransactionID is required." });
+    if (!transactionId) return res.status(400).json({ error: "Transaction ID is required." });
     if (!Number.isInteger(qualityRating) || qualityRating < 1 || qualityRating > 5) {
-      return res.status(400).json({ error: "QualityRating must be an integer from 1 to 5." });
+      return res.status(400).json({ error: "Quality rating must be a whole number from 1 to 5." });
     }
     if (!Number.isInteger(deliverySpeedRating) || deliverySpeedRating < 1 || deliverySpeedRating > 5) {
-      return res.status(400).json({ error: "DeliverySpeedRating must be an integer from 1 to 5." });
+      return res.status(400).json({ error: "Delivery speed rating must be a whole number from 1 to 5." });
     }
 
     connection = await pool.getConnection();
     await connection.beginTransaction();
+    await connection.execute("SELECT next_number FROM id_sequence WHERE entity='goods' FOR UPDATE");
 
     const [supplierRows] = await connection.execute(
       "SELECT SupplierID FROM Suppliers WHERE SupplierID = ? LIMIT 1",
@@ -319,12 +320,12 @@ exports.addEvaluation = async (req, res, next) => {
 
     // Only completed Stock-in orders for this supplier can be rated.
     const [orderRows] = await connection.execute(
-      `SELECT st.TransactionID
-         FROM StockTransaction st
-         JOIN Goods g ON g.GoodsID = st.GoodsID
-        WHERE st.TransactionID = ?
-          AND st.TransactionType = 'Stock-in'
-          AND g.SupplierID = ?
+      `SELECT st.transaction_id AS TransactionID
+         FROM stock_transaction st
+         JOIN goods g ON g.goods_id = st.goods_id
+        WHERE st.transaction_id = ?
+          AND st.transaction_type = 'Stock-in'
+          AND st.supplier_id = ?
         LIMIT 1`,
       [transactionId, req.params.id]
     );

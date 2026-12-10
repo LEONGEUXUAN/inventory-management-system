@@ -136,12 +136,12 @@ export async function renderSuppliers(container, subview = "supplier-list") {
         <div class="metric-card"><div class="metric-copy"><div class="metric-label">Rated Suppliers</div><div class="metric-value">${rated}</div></div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span></div>
         <div class="metric-card"><div class="metric-copy"><div class="metric-label">Below 2.0</div><div class="metric-value">${low}</div></div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span></div>
       </div>
-      <div class="search-panel"><div class="search-control"><input id="supplier-search" placeholder="Search by SupplierID, supplier name, or contact person..." /></div><span>Status</span><select id="supplier-status"><option value="">All</option><option>Active</option><option>Inactive</option></select></div>
+      <div class="search-panel"><div class="search-control"><input id="supplier-search" placeholder="Search suppliers by ID, name, or contact" /></div><span>Status</span><select id="supplier-status"><option value="">All</option><option>Active</option><option>Inactive</option></select></div>
       <div class="table-card"><table class="data-table"><thead><tr><th>SupplierID</th><th>SupplierName</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>Average Rating</th><th>Status</th>${admin ? "<th>Actions</th>" : ""}</tr></thead><tbody id="supplier-table-body">${suppliers.map((supplier) => supplierRow(supplier, admin)).join("")}</tbody></table></div>
     </div>`;
     bindSupplierList(container, suppliers, admin);
   } catch (error) {
-    renderError(container, error.message || "Unable to load suppliers.");
+    renderError(container, error.message || "Could not load suppliers.");
   }
 }
 
@@ -186,12 +186,12 @@ function bindSupplierForm(container, form, submit) {
 
 function renderAddSupplier(container) {
   setBreadcrumb("Add Supplier", "add-supplier");
-  container.innerHTML = `<div class="module-page"><div class="module-header"><div class="module-header-copy"><span class="eyebrow">SUPPLIER MANAGEMENT</span><h1>Add Supplier</h1><p>Enter supplier contact and business details.</p></div><div class="module-actions"><button class="stock-button secondary" id="back-suppliers">Back to suppliers</button></div></div><form class="form-card" id="add-supplier-form"><h3>Supplier information</h3><p class="form-intro">Fields marked with <b style="color:#b94f40;">*</b> are required.</p>${supplierFormMarkup()}<div class="error-text" id="supplier-form-error" role="alert" aria-live="assertive" hidden></div><div class="form-actions"><button type="button" class="stock-button secondary" id="cancel-add-supplier">Cancel</button><button class="stock-button primary" type="submit">Add supplier</button></div></form></div>`;
+  container.innerHTML = `<div class="module-page"><div class="module-header"><div class="module-header-copy"><span class="eyebrow">SUPPLIER MANAGEMENT</span><h1>Add Supplier</h1><p>Enter supplier contact and business details.</p></div><div class="module-actions"><button class="stock-button secondary" id="back-suppliers">Back to suppliers</button></div></div><form class="form-card" id="add-supplier-form"><h3>Supplier information</h3><p class="form-intro">Fields marked with <b style="color:var(--stock-danger);">*</b> are required.</p>${supplierFormMarkup()}<div class="error-text" id="supplier-form-error" role="alert" aria-live="assertive" hidden></div><div class="form-actions"><button type="button" class="stock-button secondary" id="cancel-add-supplier">Cancel</button><button class="stock-button primary" type="submit">Add supplier</button></div></form></div>`;
   document.getElementById("back-suppliers").addEventListener("click", () => renderSuppliers(container));
   document.getElementById("cancel-add-supplier").addEventListener("click", () => renderSuppliers(container));
   bindSupplierForm(container, document.getElementById("add-supplier-form"), async (payload) => {
     await api.post("/api/suppliers", payload);
-    showToast("Supplier successfully added.");
+    showToast("Supplier added.");
     await renderSuppliers(container);
   });
 }
@@ -215,7 +215,7 @@ async function renderSupplierDetails(container, id) {
     document.getElementById("update-supplier-button")?.addEventListener("click", () => renderUpdateSupplier(container, supplier));
     document.getElementById("evaluate-supplier-button")?.addEventListener("click", () => renderEvaluation(container, supplier.id));
   } catch (error) {
-    renderError(container, error.message || "Unable to load supplier details.");
+    renderError(container, error.message || "Could not load supplier details.");
   }
 }
 
@@ -227,7 +227,7 @@ function renderUpdateSupplier(container, supplier) {
   document.getElementById("cancel-update-supplier").addEventListener("click", () => renderSupplierDetails(container, supplier.id));
   bindSupplierForm(container, document.getElementById("update-supplier-form"), async (payload) => {
     await api.put(`/api/suppliers/${encodeURIComponent(supplier.id)}`, payload);
-    showToast(`Supplier ${supplier.id} updated successfully.`);
+    showToast(`Supplier ${supplier.id} updated.`);
     await renderSupplierDetails(container, supplier.id);
   });
 }
@@ -255,7 +255,7 @@ async function renderEvaluation(container, id, selectedOrderId = null, supplierO
     const historyRows = supplier.evaluations.length
       ? supplier.evaluations.map((evaluation) => `<tr><td>${escapeHtml(evaluation.evaluationId)}</td><td class="transaction-id-column">${escapeHtml(evaluation.transactionId)}</td><td>${escapeHtml(evaluation.username || evaluation.userId)}</td><td>${evaluation.qualityRating} / 5</td><td>${evaluation.deliverySpeedRating} / 5</td><td>${escapeHtml(evaluation.date)}</td></tr>`).join("")
       : `<tr><td colspan="6" class="empty-state">No evaluations yet.</td></tr>`;
-    container.innerHTML = `<div class="module-page"><div class="module-header"><div class="module-header-copy"><span class="eyebrow">SUPPLIER MANAGEMENT</span><h1>Supplier Performance Evaluation</h1><p>Review completed orders and rate supplier quality and delivery.</p></div><div class="module-actions"><button class="stock-button secondary" id="back-supplier-details">Back to supplier</button></div></div>${low ? `<div class="warning-banner" role="alert">Low supplier rating: ${ratingText(supplier.averageRating)} / 5 (below 2.0).</div>` : ""}<div class="evaluation-layout"><section class="detail-card"><div class="detail-header" style="padding:0 0 4px;"><div><h3>Completed Supply Orders</h3><p class="helper">Select any unrated order to evaluate</p></div><span class="role">${pendingOrders.length} Pending</span></div><div class="order-list">${orderList}</div></section><section class="detail-card">${selected ? `<div class="detail-header" style="padding:0 0 8px;"><div><h3>Evaluation form — <span style="color:#275d4b;">${escapeHtml(selected.id)}</span></h3><p class="helper">Score supplier quality and delivery performance</p></div></div><div class="subtle-card"><b>Order manifest</b><br/>${escapeHtml(selected.quantity)} units · ${escapeHtml(selected.goods)}<br/><small>${escapeHtml(selected.date)}</small></div><div class="rating-row"><div><h4>Quality rating</h4><p>Packaging integrity and item condition</p></div><div class="star-input" id="quality-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rating="quality" data-value="${n}">${n}</button>`).join("")}<span>0 / 5</span></div></div><div class="rating-row"><div><h4>Delivery speed rating</h4><p>On-time arrival and SLA compliance</p></div><div class="star-input" id="delivery-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rating="delivery" data-value="${n}">${n}</button>`).join("")}<span>0 / 5</span></div></div><div class="error-text" id="evaluation-error" role="alert" aria-live="assertive" hidden></div><div class="form-actions"><button id="submit-evaluation" class="stock-button primary">Submit evaluation</button></div>` : `<div class="subtle-card">All completed supply orders have already been evaluated.</div>`}</section></div><section class="detail-card history"><div class="detail-header" style="padding:0 0 12px;"><div><h3>Evaluation history</h3><p class="helper">SupplierEvaluation records</p></div><span class="role">${supplier.evaluations.length} Records</span></div><div class="table-card" style="box-shadow:none;"><table class="data-table"><thead><tr><th>EvaluationID</th><th class="transaction-id-column">TransactionID</th><th>User</th><th>Quality</th><th>Delivery Speed</th><th>Date</th></tr></thead><tbody>${historyRows}</tbody></table></div></section></div>`;
+    container.innerHTML = `<div class="module-page"><div class="module-header"><div class="module-header-copy"><span class="eyebrow">SUPPLIER MANAGEMENT</span><h1>Supplier Performance Evaluation</h1><p>Review completed orders and rate supplier quality and delivery.</p></div><div class="module-actions"><button class="stock-button secondary" id="back-supplier-details">Back to supplier</button></div></div>${low ? `<div class="warning-banner" role="alert">Low supplier rating: ${ratingText(supplier.averageRating)} / 5 (below 2.0).</div>` : ""}<div class="evaluation-layout"><section class="detail-card"><div class="detail-header" style="padding:0 0 4px;"><div><h3>Completed Supply Orders</h3><p class="helper">Select any unrated order to evaluate</p></div><span class="role">${pendingOrders.length} Pending</span></div><div class="order-list">${orderList}</div></section><section class="detail-card">${selected ? `<div class="detail-header" style="padding:0 0 8px;"><div><h3>Evaluation form — <span style="color:var(--stock-green);">${escapeHtml(selected.id)}</span></h3><p class="helper">Score supplier quality and delivery performance</p></div></div><div class="subtle-card"><b>Order manifest</b><br/>${escapeHtml(selected.quantity)} units · ${escapeHtml(selected.goods)}<br/><small>${escapeHtml(selected.date)}</small></div><div class="rating-row"><div><h4>Quality rating</h4><p>Packaging integrity and item condition</p></div><div class="star-input" id="quality-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rating="quality" data-value="${n}">${n}</button>`).join("")}<span>0 / 5</span></div></div><div class="rating-row"><div><h4>Delivery speed rating</h4><p>On-time arrival and SLA compliance</p></div><div class="star-input" id="delivery-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rating="delivery" data-value="${n}">${n}</button>`).join("")}<span>0 / 5</span></div></div><div class="error-text" id="evaluation-error" role="alert" aria-live="assertive" hidden></div><div class="form-actions"><button id="submit-evaluation" class="stock-button primary">Submit evaluation</button></div>` : `<div class="subtle-card">All completed supply orders have already been evaluated.</div>`}</section></div><section class="detail-card history"><div class="detail-header" style="padding:0 0 12px;"><div><h3>Evaluation history</h3><p class="helper">SupplierEvaluation records</p></div><span class="role">${supplier.evaluations.length} Records</span></div><div class="table-card" style="box-shadow:none;"><table class="data-table"><thead><tr><th>EvaluationID</th><th class="transaction-id-column">TransactionID</th><th>User</th><th>Quality</th><th>Delivery Speed</th><th>Date</th></tr></thead><tbody>${historyRows}</tbody></table></div></section></div>`;
     const overview = document.createElement("section");
     overview.className = "detail-card";
     overview.innerHTML = `<div class="detail-header"><div><h3>Supplier overview</h3><p class="helper">Choose a supplier to review completed orders and performance.</p></div><span class="access-badge">${escapeHtml(supplier.status)}</span></div><div class="info-grid"><div class="info-box"><label for="performance-supplier-select">Supplier</label><select class="stock-select" id="performance-supplier-select">${supplierOptionsMarkup}</select></div><div class="info-box"><label>Average rating</label><p>${ratingText(supplier.averageRating)} / 5.0</p></div><div class="info-box"><label>Evaluated deliveries</label><p>${supplier.evaluationCount}</p></div><div class="info-box"><label>Orders awaiting rating</label><p>${pendingOrders.length}</p></div></div>`;
@@ -291,14 +291,14 @@ async function renderEvaluation(container, id, selectedOrderId = null, supplierO
       const errorBox = document.getElementById("evaluation-error");
       setInlineError(errorBox, "");
       if (!quality || !delivery) {
-        const message = "Please provide both ratings.";
+        const message = "Rate both quality and delivery speed.";
         setInlineError(errorBox, message);
         showToast(message, "error");
         return;
       }
       try {
         const result = await api.post(`/api/suppliers/${encodeURIComponent(id)}/evaluations`, { transactionId: selected.id, qualityRating: quality, deliverySpeedRating: delivery });
-        showToast(result.lowRatingWarning ? "Evaluation submitted. Low supplier rating warning triggered." : "Supplier evaluation submitted.");
+        showToast(result.lowRatingWarning ? "Evaluation submitted. Supplier average is below 2.0." : "Evaluation submitted.");
         await renderEvaluation(container, id);
       } catch (error) {
         setInlineError(errorBox, error.message);
@@ -306,7 +306,7 @@ async function renderEvaluation(container, id, selectedOrderId = null, supplierO
       }
     });
   } catch (error) {
-    renderError(container, error.message || "Unable to load supplier evaluations.");
+    renderError(container, error.message || "Could not load supplier evaluations.");
   }
 }
 
@@ -328,7 +328,7 @@ async function renderSupplierPerformance(container, supplierId = "") {
       || suppliers[0];
     await renderEvaluation(container, selected.id, null, suppliers);
   } catch (error) {
-    renderError(container, error.message || "Unable to load supplier performance.");
+    renderError(container, error.message || "Could not load supplier performance.");
   }
 }
 
@@ -340,7 +340,7 @@ export async function renderSupplierSubView(container, subview, supplierContext 
         const response = await api.get(`/api/suppliers/${encodeURIComponent(supplierContext.supplierId)}`);
         return renderUpdateSupplier(container, response.data);
       } catch (error) {
-        return renderError(container, error.message || "Unable to load supplier for editing.");
+        return renderError(container, error.message || "Could not open supplier for editing.");
       }
     }
     return renderSupplierDetails(container, supplierContext.supplierId);

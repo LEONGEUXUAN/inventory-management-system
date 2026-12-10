@@ -15,7 +15,8 @@ exports.createFeedback = async (req, res, next) => {
     const result = await feedbackService.changeFeedback(pool, "create", null, {
       ...req.body,
       submittedBy: authenticatedUserId,
-      userId: authenticatedUserId
+      userId: authenticatedUserId,
+      status: "Pending"
     });
     return res.status(201).json(result);
   } catch (err) {

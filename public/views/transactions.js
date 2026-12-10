@@ -109,7 +109,8 @@ function updateTransactionMetrics() {
 }
 
 function syncBulkSelectionUI(visibleRows = []) {
-    const validIds = new Set(transactionsList.map(t => t.id));
+    visibleRows = visibleRows.filter(t=>t.editable !== false);
+    const validIds = new Set(transactionsList.filter(t=>t.editable !== false).map(t => t.id));
     for (const id of [...selectedTxIds]) {
         if (!validIds.has(id)) selectedTxIds.delete(id);
     }
@@ -165,7 +166,7 @@ function displayTransactions() {
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = selectedTxIds.has(item.id);
-        cb.disabled = !transactionsReady;
+        cb.disabled = !transactionsReady || item.editable === false;
         cb.setAttribute('aria-label', `Select ${item.id}`);
         cb.onchange = () => {
             if (cb.checked) selectedTxIds.add(item.id);
@@ -265,9 +266,8 @@ function populateRackDestinations(select, selectedValue, includeUnassigned) {
             select.add(new Option(`${getZone(r.id)} / ${r.id} · Level ${l}`, val));
         }
     }
-    if (selectedValue && Array.from(select.options).some(o => o.value === selectedValue)) {
-        select.value = selectedValue;
-    }
+    if (selectedValue && !Array.from(select.options).some(o => o.value === selectedValue)) select.add(new Option('Previous location (unavailable)',selectedValue));
+    if (selectedValue) select.value = selectedValue;
 }
 
 function populateTransactionSources(goods, selectedValue) {
@@ -280,9 +280,8 @@ function populateTransactionSources(goods, selectedValue) {
         const val = JSON.stringify({ rackId: a.rackId, level: a.level });
         select.add(new Option(`${getZone(a.rackId)} / ${a.rackId} · L${a.level} (${a.qty} available)`, val));
     }
-    if (selectedValue && Array.from(select.options).some(o => o.value === selectedValue)) {
-        select.value = selectedValue;
-    }
+    if (selectedValue && !Array.from(select.options).some(o => o.value === selectedValue)) select.add(new Option('Previous location (unavailable)',selectedValue));
+    if (selectedValue) select.value = selectedValue;
 }
 
 function syncTransactionFormFields(presetSource = null, presetDest = null) {
@@ -338,6 +337,7 @@ function updateTransactionQtyHint() {
 
 function openTransactionForm(item = null) {
     if (!requireAdmin()) return;
+    if (item && item.editable === false) {showToast('This record is protected. Correct stock in its originating module.');return;}
     if (!transactionsReady || !storageReady) { showToast('Database is unavailable. Refresh first.'); return; }
     if (!goodsList.length) { showToast('Add goods in Inventory before recording transactions.'); return; }
 
@@ -354,7 +354,8 @@ function openTransactionForm(item = null) {
     get('txDateLabel').hidden = !editingTx;
     get('txDate').value = editingTx ? txDateText(item.createdAt) : '';
     get('txType').value = editingTx ? item.type : 'Stock-in';
-    get('txRecordedBy').value = editingTx ? item.recordedBy : 'Administrator';
+    get('txRecordedBy').value = window.currentUser.id;
+    get('txRecordedBy').readOnly = true;
     get('txRemarks').value = editingTx ? item.remarks : '';
     get('txRemarksCount').textContent = `${get('txRemarks').value.length} / 255`;
 
@@ -400,8 +401,8 @@ async function submitTransaction(event) {
             goodsId, recordedBy, type, qty, source, destination, remarks, version: previous?.version
         });
         await Promise.all([loadTransactions(), refreshDatabase()]);
-        displayGoods();
-        refreshRack();
+
+
         closeTransactionDrawer();
         showToast(editingTx ? `${saved.id} updated.` : `${saved.id} recorded successfully.`);
     } catch (e) {
@@ -423,12 +424,13 @@ function viewTransaction(id) {
 
     const rows = [
         ['Transaction ID', item.id],
+        ['Origin', item.origin || 'Transaction'],
         ['Type', item.type],
         ['Processed date', txDateText(item.createdAt)],
         ['Goods', `${item.goodsId} · ${item.goodsName}`],
         ['Quantity', `${item.qty} ${unitText({ qty: item.qty, unit: item.goodsUnit })}`],
-        ['Source', item.type === 'Stock-in' ? 'External Supplier' : txLocationLabel(item.source)],
-        ['Destination', item.type === 'Stock-out' ? 'External Dispatch' : txLocationLabel(item.destination)],
+        ['Source', item.type === 'Stock-in' ? (item.origin === 'Goods' ? 'Opening stock / adjustment' : 'External Supplier') : txLocationLabel(item.source)],
+        ['Destination', item.type === 'Stock-out' ? (item.origin === 'Goods' ? 'Quantity adjustment' : 'External Dispatch') : txLocationLabel(item.destination)],
         ['Recorded by', item.recordedBy],
         ['Remarks', item.remarks || '—']
     ];
@@ -445,9 +447,9 @@ function viewTransaction(id) {
         fields.appendChild(row);
     }
 
-    get('txDetailError').textContent = '';
-    get('txEdit').disabled = !transactionsReady;
-    get('txDelete').disabled = !transactionsReady;
+    get('txDetailError').textContent = item.editable === false ? 'Protected record: use the originating module for stock corrections, or contact your administrator.' : '';
+    get('txEdit').disabled = !transactionsReady || item.editable === false;
+    get('txDelete').disabled = !transactionsReady || item.editable === false;
     get('txForm').hidden = true;
     get('txDetailPanel').hidden = false;
     get('txOverlay').hidden = false;
@@ -456,6 +458,7 @@ function viewTransaction(id) {
 function openDeleteConfirm(items) {
     if (!requireAdmin() || txSaving || !transactionsReady) return;
     if (!Array.isArray(items) || !items.length) return;
+    if (items.some(t=>t.editable === false)) {showToast('Protected records cannot be deleted.');return;}
     pendingDeleteItems = items;
 
     get('txConfirmError').textContent = '';
@@ -486,8 +489,8 @@ async function confirmDeleteTransactions() {
             await apiRequest('/api/transactions/' + encodeURIComponent(item.id), 'DELETE', { version: item.version });
             selectedTxIds.delete(item.id);
             await Promise.all([loadTransactions(), refreshDatabase()]);
-            displayGoods();
-            refreshRack();
+
+
             closeTransactionDrawer();
             showToast(`${item.id} deleted and stock reverted.`);
         } else {
@@ -495,8 +498,8 @@ async function confirmDeleteTransactions() {
             const res = await apiRequest('/api/transactions/bulk-delete', 'POST', { items: payload });
             for (const id of res.deletedIds || []) selectedTxIds.delete(id);
             await Promise.all([loadTransactions(), refreshDatabase()]);
-            displayGoods();
-            refreshRack();
+
+
             closeTransactionDrawer();
             showToast(`${res.deletedIds.length} transaction records deleted and stock reverted.`);
         }
@@ -593,7 +596,7 @@ function renderReportOutput(res) {
         columns = [
             ['id', 'Transaction ID'], ['date', 'Date & Time', v => txDateText(v)], ['type', 'Type'],
             ['goodsId', 'Goods ID'], ['goodsName', 'Goods Name'], ['from', 'From'], ['to', 'To'],
-            ['qty', 'Quantity', (v, r) => `${v} ${r.unit}`], ['recordedBy', 'Recorded By']
+            ['qty', 'Quantity', (v, r) => `${v} ${r.unit}`], ['origin', 'Origin'], ['recordedBy', 'Recorded By']
         ];
     } else if (report.reportType === 'Inventory Stock & Alerts') {
         columns = [
@@ -712,7 +715,7 @@ function initTransactions() {
     get('txSort').onchange = displayTransactions;
 
     get('txSelectAll').onchange = () => {
-        const rows = getFilteredTransactions();
+        const rows = getFilteredTransactions().filter(t=>t.editable !== false);
         if (get('txSelectAll').checked) rows.forEach(r => selectedTxIds.add(r.id));
         else rows.forEach(r => selectedTxIds.delete(r.id));
         displayTransactions();

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>stockroom. · Operations Workspace</title>
   <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="/css/theme.css?v=1" />
+  <script src="/js/theme.js?v=1"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -22,7 +24,7 @@
         <div class="nav-section-label">MODULES</div>
         <div class="nav-group" data-route="goods">
           <button type="button" class="nav-parent" data-route="goods" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Zm0 0v10l8 4 8-4V7m-8 4v10"/></svg></span><span class="nav-label">Goods Checking &amp; Management</span></button>
-          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="view-goods">View Goods</button><button type="button" class="nav-subitem" data-sub="add-goods" data-admin-only>Add Goods</button><button type="button" class="nav-subitem" data-sub="edit-goods">Edit / Check Stock via View Goods</button></div>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="view-goods">View Goods</button><button type="button" class="nav-subitem" data-sub="add-goods">Add Goods</button></div>
         </div>
         <div class="nav-group" data-route="warehouse">
           <button type="button" class="nav-parent" data-route="warehouse" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-6 9 6v11M7 20v-6h10v6M9 10h.01M15 10h.01M12 14h.01"/></svg></span><span class="nav-label">Warehouse Location Management</span></button>
@@ -30,11 +32,11 @@
         </div>
         <div class="nav-group" data-route="users">
           <button type="button" class="nav-parent" data-route="users" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.5a3.5 3.5 0 0 1 0 6.8M17 14.5a3.5 3.5 0 0 1 3 3V20"/></svg></span><span class="nav-label">User Management</span></button>
-          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="user-list" data-admin-only>User Directory</button><button type="button" class="nav-subitem" data-sub="add-user" data-admin-only>Add User</button><button type="button" class="nav-subitem" id="profile-link" data-sub="my-profile">My Profile</button></div>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="user-list">User Directory</button><button type="button" class="nav-subitem" data-sub="add-user">Add User</button><button type="button" class="nav-subitem" id="profile-link" data-sub="my-profile">My Profile</button></div>
         </div>
         <div class="nav-group" data-route="suppliers">
           <button type="button" class="nav-parent" data-route="suppliers" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7zM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></span><span class="nav-label">Supplier Management</span></button>
-          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="supplier-list">Supplier Directory</button><button type="button" class="nav-subitem" data-sub="add-supplier" data-admin-only>Add Supplier</button><button type="button" class="nav-subitem" data-sub="supplier-rating" data-admin-only>Supplier Performance</button></div>
+          <div class="nav-sublist"><button type="button" class="nav-subitem" data-sub="supplier-list">Supplier Directory</button><button type="button" class="nav-subitem" data-sub="add-supplier">Add Supplier</button><button type="button" class="nav-subitem" data-sub="supplier-rating">Supplier Performance</button></div>
         </div>
         <div class="nav-group" data-route="transactions">
           <button type="button" class="nav-parent" data-route="transactions" aria-expanded="false"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5M8 18h3"/></svg></span><span class="nav-label">Stock Transaction &amp; Analytic Reports</span></button>
@@ -54,6 +56,10 @@
             <span id="current-user-role" class="account-role"></span>
           </div>
         </div>
+        <button type="button" class="nav-foot theme-toggle" data-theme-toggle aria-pressed="false">
+          <svg aria-hidden="true"><use href="/stockroom/assets/icons.svg?v=2#moon"></use></svg>
+          <span data-theme-label>Dark mode</span>
+        </button>
         <button id="logout-btn" class="nav-foot logout-link">Log Out</button>
       </div>
     </aside>

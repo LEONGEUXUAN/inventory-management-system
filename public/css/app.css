@@ -27,6 +27,8 @@
   padding: 0;
 }
 
+[hidden] { display: none !important; }
+
 body {
   font-family: var(--font-sans);
   background: var(--bg);
@@ -771,3 +773,7 @@ body {
 @media (max-width: 980px) {
   .overview-layout { grid-template-columns: 1fr; }
 }
+
+/* Overview goods locator: keep the new panel separate from the dashboard grid. */
+.overview-locator { margin-bottom: 14px; }
+.overview-locator .data-table td { overflow-wrap: anywhere; }

@@ -1,0 +1,24 @@
+<!-- settings module: loaded once by index.html -->
+<section class="page" hidden id="settings">
+ <div class="heading"><div><p class="eyebrow">WORKSPACE</p><h1>Settings</h1><p class="muted">Manage preferences and local data.</p></div></div>
+ <div class="metric settings-panel">
+  <h2>Appearance</h2>
+  <label><input id="darkCheck" type="checkbox"/> Dark mode</label>
+  <p class="muted">Inventory is stored in MySQL. Only your theme is saved in this browser.</p>
+ </div>
+ <div class="metric settings-panel" data-admin-only>
+  <h2>Data backup &amp; restore</h2>
+  <p class="muted">Backup and restore are temporarily disabled. Use MySQL Workbench to export the database.</p>
+  <div class="backup-actions"><button class="primary" id="exportBackup" type="button">Download backup</button></div>
+  <hr>
+  <h3>Restore from backup</h3>
+  <p class="muted">Restore is not available until the warehouse database integration is complete.</p>
+  <input id="backupFile" type="file" accept=".json,application/json" hidden>
+  <div class="backup-actions"><button id="chooseBackup" type="button">Choose JSON file</button></div>
+  <p id="backupStatus" role="status" aria-live="polite" class="muted"></p>
+  <div id="backupPreview" hidden>
+   <p id="backupSummary"></p>
+   <div class="backup-actions"><button id="cancelBackup" type="button">Cancel</button><button class="primary" id="restoreBackup" type="button">Restore backup</button></div>
+  </div>
+ </div>
+</section>

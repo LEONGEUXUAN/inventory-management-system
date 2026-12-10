@@ -1,11 +1,10 @@
 import { getSessionUser } from "/js/utils.js";
 
 const MODULES = {
-  goods: { currentPage: "inventory", scripts: ["goods", "warehouse"] },
-  warehouse: { currentPage: "planning", scripts: ["goods", "warehouse"] },
   transactions: { currentPage: "transactions", scripts: ["goods", "warehouse", "transactions"] },
   feedback: { currentPage: "feedback", scripts: ["feedback"] }
 };
+const moduleName = new URLSearchParams(window.location.search).get("module");
 
 function getOrPlaceholder(id) {
   const existing = document.getElementById(id);
@@ -22,13 +21,15 @@ window.currentPage = "";
 window.currentUser = null;
 window.isAdmin = () => window.currentUser?.role === "Admin";
 window.getCachedUser = () => window.currentUser;
-window.setSessionUser = (user) => { window.currentUser = user; };
-// The teammate helper updates a sidebar inside its original shell; this module
-// host delegates navigation state and titles to the parent MVC shell instead.
+window.setSessionUser = (user) => {
+  if (moduleName === "transactions" && user?.role !== "Admin") throw new Error("Admin access required.");
+  window.currentUser = user;
+};
+// Navigation and titles belong to the parent shell.
 window.highlightNavigation = () => {};
 window.requireAdmin = () => {
   if (window.isAdmin()) return true;
-  window.showToast("Administrator access is required.");
+  window.showToast("Admin access required.");
   return false;
 };
 window.showToast = (message) => {
@@ -62,12 +63,12 @@ function loadClassicScript(src) {
 }
 
 async function start() {
-  const moduleName = new URLSearchParams(window.location.search).get("module");
   const config = MODULES[moduleName];
   if (!config) throw new Error("Unknown module.");
 
   const user = await getSessionUser();
   if (!user) throw new Error("Your session has expired. Sign in again to continue.");
+  if (moduleName === "transactions" && user.role !== "Admin") throw new Error("Admin access required.");
   window.currentUser = user;
   window.currentPage = config.currentPage;
 
@@ -108,6 +109,6 @@ async function start() {
 
 start().catch((error) => {
   const workspace = document.getElementById("workspace");
-  workspace.innerHTML = `<div class="module-load-error" role="alert">${String(error.message || "Module failed to load.").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char])}</div>`;
-  window.showToast(error.message || "Module failed to load.");
+  workspace.innerHTML = `<div class="module-load-error" role="alert">${String(error.message || "Could not load module.").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char])}</div>`;
+  window.showToast(error.message || "Could not load module.");
 });

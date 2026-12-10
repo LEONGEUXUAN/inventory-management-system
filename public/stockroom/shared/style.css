@@ -1,0 +1,3366 @@
+/* 1. Colours and basic elements */
+
+:root {
+    --background: #f5f6f3;
+    --panel: #ffffff;
+    --text: #222b29;
+    --muted: #68756f;
+    --border: #e5e9e4;
+    --green: #275d4b;
+    --soft: #e5eee8;
+    --photo: #edf0ec;
+}
+
+body.dark {
+    color-scheme: dark;
+    --background: #151b1a;
+    --panel: #202826;
+    --text: #e9efeb;
+    --muted: #a2b0a8;
+    --border: #35413c;
+    --green: #80c4a4;
+    --soft: #30483e;
+    --photo: #303936;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font: 14px system-ui, sans-serif;
+    color: var(--text);
+    background: var(--background);
+    display: flex;
+}
+
+button, input, select {
+    font: inherit;
+    color: inherit;
+}
+
+button, input, select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--soft);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 2px solid #70a68c;
+    outline-offset: 2px;
+}
+
+.primary {
+    background: #275d4b;
+    color: white;
+    border-color: #275d4b;
+    font-weight: 600;
+}
+
+.primary:hover {
+    background: #1e4b3c;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+p {
+    margin: 0;
+}
+
+h1 {
+    font-size: 32px;
+    margin: 7px 0;
+    letter-spacing: -1px;
+}
+
+h2 {
+    margin: 0;
+}
+
+.eyebrow {
+    color: var(--green);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.4px;
+}
+
+/* 2. Sidebar and navigation */
+
+.sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    padding: 22px 15px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 21px;
+    margin: 0 0 28px;
+}
+
+.brand img {
+    width: 35px;
+    height: 35px;
+    background: #275d4b;
+    border-radius: 9px;
+    padding: 3px;
+}
+
+.modules-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin: 0 0 12px 8px;
+}
+
+nav details {
+    margin-bottom: 5px;
+}
+
+summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 12px 7px;
+    border-radius: 7px;
+}
+
+summary:hover {
+    background: var(--background);
+}
+
+.nav {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+}
+
+nav .nav {
+    width: calc(100% - 20px);
+    margin-left: 20px;
+    font-size: 12px;
+    padding: 8px 10px;
+}
+
+.nav.active {
+    background: var(--soft);
+    color: var(--green);
+    font-weight: 650;
+}
+
+.nav-note {
+    color: var(--muted);
+    font-size: 11px;
+    padding: 6px 8px 8px 30px;
+}
+
+.side-bottom {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.profile {
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+    padding: 17px 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--green);
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+/* 3. Main workspace */
+
+main {
+    flex: 1;
+    min-width: 0;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 65px;
+    padding: 18px 34px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+}
+
+header b {
+    color: var(--text);
+}
+
+.site {
+    margin-left: auto;
+    font-size: 12px;
+}
+
+.page {
+    padding: 32px 34px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+.heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 26px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 26px;
+}
+
+.metric {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.metric strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 28px;
+}
+
+.metric p, .metric label {
+    margin-top: 12px;
+}
+
+.toolbar, .list-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.toolbar input {
+    width: 330px;
+    max-width: 100%;
+}
+
+.list-heading {
+    font-size: 12px;
+}
+
+/* 4. Inventory cards */
+
+.goods-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.good {
+    padding: 0;
+    text-align: left;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.good:hover {
+    border-color: var(--green);
+    background: var(--panel);
+}
+
+.photo {
+    height: 150px;
+    background: var(--photo);
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.photo img {
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+}
+
+.photo img.default {
+    width: 48px;
+    height: 48px;
+}
+
+.sku {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 3px 7px;
+    background: var(--panel);
+    border-radius: 5px;
+}
+
+.good-body {
+    padding: 15px;
+}
+
+.good-name {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.good-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 14px;
+    padding-top: 13px;
+}
+
+.good-foot strong {
+    font-size: 17px;
+}
+
+.status {
+    color: var(--green);
+    font-size: 11px;
+}
+
+.status.warning {
+    color: #a96a22;
+}
+
+.status.low {
+    color: #b94f40;
+}
+
+.dark .status.warning {
+    color: #efbc75;
+}
+
+.dark .status.low {
+    color: #ff9b8d;
+}
+
+/* 5. Right-side form and item details */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #14261e55;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.drawer {
+    width: 440px;
+    max-width: 100%;
+    height: 100%;
+    background: var(--panel);
+    padding: 24px;
+    overflow-y: auto;
+    box-shadow: -10px 0 30px #17271d20;
+}
+
+.drawer-heading, .form-actions, .upload-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.drawer-heading {
+    margin-bottom: 15px;
+}
+
+.drawer-heading button {
+    font-size: 20px;
+    padding: 2px 10px;
+}
+
+.intro {
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 12px 0 18px;
+}
+
+.upload {
+    min-height: 150px;
+    background: var(--background);
+    border: 1px dashed #9bb6a7;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    cursor: pointer;
+    padding: 15px;
+}
+
+.upload b, .upload small {
+    display: block;
+}
+
+.upload-symbol {
+    display: block;
+    font-size: 29px;
+    color: var(--green);
+}
+
+.upload img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+}
+
+.upload-meta {
+    margin: 7px 0 18px;
+}
+
+.upload-meta button {
+    padding: 4px 6px;
+    font-size: 11px;
+}
+
+form label:not(.upload) {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+form input:not([type=file]), form select {
+    display: block;
+    width: 100%;
+    background: var(--background);
+    margin-top: 6px;
+}
+
+form input[readonly] {
+    color: var(--muted);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-grid label {
+    min-width: 0;
+}
+
+form h3 {
+    font-size: 14px;
+    margin: 18px 0 13px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.form-actions {
+    justify-content: flex-end;
+    border-top: 1px solid var(--border);
+    padding: 15px 0 5px;
+    margin-top: 18px;
+}
+
+.error {
+    color: #bb5043;
+    font-size: 12px;
+    margin: 8px 0;
+}
+
+.detail-image {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    background: var(--photo);
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.detail-image.default {
+    padding: 70px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid var(--border);
+    padding: 13px 0;
+}
+
+.danger {
+    color: #b94f40;
+}
+
+#toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    color: white;
+    background: #275d4b;
+    border-radius: 8px;
+    z-index: 20;
+}
+
+/* 6. Read-only warehouse preview */
+
+.map {
+    margin: 25px 0;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.zone {
+    border: 1px dashed #83a89a;
+    background: var(--soft);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.zone-b {
+    border-color: #879dbb;
+}
+
+.rack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.rack-grid button {
+    height: 70px;
+    background: var(--panel);
+    color: var(--green);
+}
+
+#rackDetails:not(.list-view) button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 8px;
+}
+
+/* 7. Smaller screens */
+
+@media (max-width: 1000px) {
+    .goods-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sidebar {
+        width: 225px;
+    }
+    .page {
+        padding: 25px;
+    }
+}
+
+@media (max-width: 650px) {
+    body {
+        display: block;
+    }
+    .sidebar {
+        position: static;
+        height: auto;
+        width: 100%;
+    }
+    .page {
+        padding: 18px;
+    }
+    header {
+        padding: 15px;
+    }
+    .metrics {
+        gap: 6px;
+    }
+    .metric {
+        padding: 10px;
+    }
+    .metric strong {
+        font-size: 22px;
+    }
+    .toolbar {
+        flex-wrap: wrap;
+    }
+    .photo, .photo img {
+        height: 115px;
+    }
+    .good-body {
+        padding: 10px;
+    }
+    .good-foot {
+        flex-wrap: wrap;
+    }
+    .map {
+        grid-template-columns: 1fr;
+    }
+    .site {
+        display: none;
+    }
+}
+
+/* 8. Storage assignment */
+
+.location-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 25px;
+    align-items: start;
+}
+
+.location-layout h2 {
+    font-size: 18px;
+}
+
+#unassignedList {
+    margin-top: 16px;
+}
+
+.unassigned-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 8px;
+}
+
+.unassigned {
+    color: #a96a22;
+}
+
+.dark .unassigned {
+    color: #efbc75;
+}
+
+@media (max-width: 1000px) {
+    .location-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Shared navigation links */
+
+a.nav {
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+a.nav:hover {
+    background: var(--soft);
+}
+
+/* 9. Restore the original Stockroom controls and workspace layout */
+
+.ico {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #275d4b;
+    color: white;
+    display: grid;
+    place-items: center;
+}
+
+.brand-icon .ico {
+    width: 23px;
+    height: 23px;
+}
+
+nav summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    list-style: none;
+}
+
+nav summary::-webkit-details-marker {
+    display: none;
+}
+
+nav summary::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    flex-shrink: 0;
+}
+
+nav details[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+nav summary .ico {
+    color: var(--muted);
+    width: 17px;
+    height: 17px;
+}
+
+nav .nav {
+    border-left: 1px solid var(--border);
+}
+
+#themeButton {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#topTheme {
+    padding: 8px;
+    margin-left: 8px;
+}
+
+.metrics .metric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.metric-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    color: var(--green);
+    background: var(--soft);
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: min(330px, 100%);
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 9px;
+    color: var(--muted);
+}
+
+.search-box input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-switch {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.view-switch button {
+    border: 0;
+    padding: 6px 9px;
+    color: var(--muted);
+}
+
+.view-switch button[aria-pressed=true] {
+    background: var(--soft);
+    color: var(--green);
+}
+
+.good {
+    transition: transform .16s, box-shadow .16s;
+}
+
+.good:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px #233a2810;
+}
+
+.goods-grid.list-view {
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.list-view .good {
+    display: flex;
+    align-items: center;
+}
+
+.list-view .photo {
+    width: 94px;
+    height: 78px;
+    margin: 8px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.list-view .photo img {
+    height: 78px;
+}
+
+.list-view .photo img.default {
+    width: 30px;
+    height: 30px;
+}
+
+.list-view .sku {
+    display: none;
+}
+
+.list-view .good-body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.list-view .good-name {
+    margin: 0;
+}
+
+.list-view .good-foot {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    gap: 20px;
+}
+
+.upload-symbol .ico {
+    width: 30px;
+    height: 30px;
+}
+
+.upload.dragging {
+    background: var(--soft);
+    border-color: var(--green);
+}
+
+.map-card {
+    margin-top: 25px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.map-tools, .map-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 17px;
+}
+
+.map-tools {
+    border-bottom: 1px solid var(--border);
+}
+
+.map-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.map-actions input {
+    accent-color: #275d4b;
+}
+
+.map-actions button {
+    padding: 5px 11px;
+}
+
+.map-scroll {
+    padding: 20px;
+    overflow: auto;
+    background: var(--background);
+}
+
+.map {
+    width: 100%;
+    min-width: 490px;
+    min-height: 355px;
+    margin: 0;
+    align-items: stretch;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.map.no-grid {
+    background-image: none;
+}
+
+.zone {
+    background: #82b59b16;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.zone-b {
+    background: #8195b117;
+}
+
+.rack-grid button {
+    background: #c3d9cd;
+    color: #315d49;
+    border: 1px solid #88a99b;
+}
+
+.zone-b .rack-grid button {
+    background: #d0dbe9;
+    color: #4a6282;
+    border-color: #96a7c0;
+}
+
+.map-footer {
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+}
+
+#rackDetails .rack-item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.rack-item img {
+    width: 65px;
+    height: 58px;
+    object-fit: contain;
+    background: var(--photo);
+    border-radius: 6px;
+}
+
+@media (max-width: 1000px) {
+    .metric-icon {
+        width: 30px;
+        height: 30px;
+    }
+    .toolbar {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 650px) {
+    .metric-icon {
+        display: none;
+    }
+    .map {
+        grid-template-columns: 1fr 1fr;
+    }
+    .map-tools {
+        flex-wrap: wrap;
+    }
+    .map-footer {
+        flex-wrap: wrap;
+    }
+    .list-view .good-body {
+        gap: 7px;
+    }
+}
+
+.location::before {
+    content: "⌖ ";
+    color: var(--muted);
+}
+
+.drawer .form-actions {
+    position: sticky;
+    bottom: -24px;
+    background: var(--panel);
+    padding-bottom: 12px;
+}
+
+.photo:has(img.default), .detail-image.default {
+    background: #eef0f2;
+}
+
+.dark .photo:has(img.default), .dark .detail-image.default {
+    background: var(--photo);
+}
+
+/* Warehouse layout editor — only the warehouse module uses these styles. */
+
+.layout-map {
+    position: relative;
+    display: block;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    width: 800px;
+    height: 480px;
+    border: 0;
+    outline: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.layout-object {
+    position: absolute;
+    user-select: none;
+    overflow: hidden;
+}
+
+.layout-zone {
+    border: 1px dashed var(--zone-type-color, #22a06b);
+    background: color-mix(in srgb, var(--zone-type-color, #22a06b) 7%, transparent);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.layout-zone.zone-designated {
+    border-width: 2px;
+}
+
+.zone-classification-fields, .rack-assigned-field {
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+.zone-classification-fields h3, .rack-assigned-field h3 {
+    margin-top: 0;
+}
+
+.zone-classification-fields select, .rack-assigned-field select {
+    width: 100%;
+}
+
+.layout-zone {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.layout-rack {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 6px;
+    background: #c3d9cd;
+    border: 1px solid #88a99b;
+    color: #315d49;
+    font-weight: 650;
+    font-size: 12px;
+}
+
+.layout-rack:hover {
+    outline: 2px solid var(--rack-type-color, var(--green));
+    outline-offset: -2px;
+}
+
+.layout-map.editing {
+    touch-action: none;
+}
+
+.layout-map.editing .layout-object {
+    cursor: move;
+}
+
+.layout-object.selected-object {
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
+}
+
+.layout-object.invalid-object {
+    outline: 3px solid #c54d41;
+    background: #d56b5f66;
+}
+
+.layout-edit-tools input {
+    accent-color: #275d4b;
+}
+
+.layout-message {
+    padding: 9px 17px;
+    margin: 0;
+}
+
+.layout-properties {
+    margin-top: 18px;
+}
+
+.layout-properties h2 {
+    font-size: 18px;
+}
+
+.layout-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+}
+
+.layout-fields label {
+    display: grid;
+    gap: 6px;
+}
+
+.layout-fields input[type=number] {
+    width: 100px;
+}
+
+.layout-fields input[type=text], #zoneName {
+    max-width: 200px;
+}
+
+/* Warehouse: inspect the selected rack without covering the map. */
+
+.layout-rack.active-rack {
+    outline: 3px solid var(--green);
+    outline-offset: -3px;
+}
+
+.rack-panel {
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.rack-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.rack-panel-heading h2 {
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.rack-panel-heading p {
+    font-size: 12px;
+}
+
+.rack-view-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.rack-view-controls button {
+    font-size: 12px;
+}
+
+.rack-empty {
+    padding: 20px 0;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+}
+
+.rack-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.rack-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 610px;
+    text-align: left;
+    font-size: 13px;
+}
+
+.rack-table th, .rack-table td {
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+}
+
+.rack-table th {
+    background: var(--background);
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.rack-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.rack-table th:last-child, .rack-table td:last-child {
+    border-right: 0;
+}
+
+.rack-table tbody tr:nth-child(even) {
+    background: var(--background);
+}
+
+.rack-table tbody tr:hover {
+    background: var(--soft);
+}
+
+.rack-table .rack-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.rack-name {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    color: var(--green);
+    font-weight: 600;
+}
+
+.rack-name:hover {
+    text-decoration: underline;
+    background: transparent;
+}
+
+/* Rack assignment and table actions */
+
+.rack-assignment {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.rack-assignment h3 {
+    margin: 0 0 8px;
+}
+
+.rack-assignment .form-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    margin-top: 12px;
+}
+
+.rack-assignment select {
+    width: 100%;
+    min-width: 0;
+}
+
+.rack-assignment label {
+    min-width: 0;
+}
+
+.table-edit {
+    color: var(--green);
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .rack-assignment .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Searchable rack assignment: compact list, no extra popup. */
+
+.rack-search-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.rack-search-tools label {
+    min-width: 0;
+}
+
+.rack-search-count {
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.rack-assignment .rack-choice-fields {
+    align-items: start;
+}
+
+#rackGoodsSelect {
+    background: var(--panel);
+    padding: 5px;
+}
+
+#rackGoodsSelect[size="1"] {
+    padding: 10px 12px;
+    min-height: 40px;
+}
+
+#rackGoodsSelect option {
+    padding: 7px 8px;
+}
+
+@media (max-width: 650px) {
+    .rack-search-tools {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Physical dimensions and level capacity */
+
+.dimension-fields {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+}
+
+.dimension-fields label {
+    min-width: 0;
+}
+
+.dimension-fields input {
+    width: 100%;
+}
+
+#rackCapacityFields {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+.capacity-summary {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 12px 0;
+    display: grid;
+    gap: 12px;
+}
+
+.capacity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+    gap: 10px;
+}
+
+.capacity-row {
+    display: grid;
+    gap: 8px;
+    text-align: left;
+    min-width: 0;
+    padding: 14px;
+    border-radius: 9px;
+    background: var(--panel);
+}
+
+.capacity-row[aria-pressed="true"] {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+    background: var(--soft);
+}
+
+.capacity-level {
+    font-weight: 600;
+}
+
+.capacity-percent {
+    font-size: 24px;
+    line-height: 1.2;
+    color: var(--green);
+}
+
+.capacity-track {
+    height: 10px;
+    background: var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: block;
+}
+
+.capacity-fill {
+    height: 100%;
+    display: block;
+    background: #438669;
+    border-radius: 6px;
+}
+
+.capacity-fill.volume-near-full {
+    background: #b58b43;
+}
+
+.capacity-fill.volume-full {
+    background: #bd584b;
+}
+
+.capacity-track.unknown-volume {
+    background: repeating-linear-gradient(135deg,var(--border),var(--border) 5px,var(--panel) 5px,var(--panel) 10px);
+}
+
+.capacity-detail {
+    overflow-wrap: anywhere;
+}
+
+.rack-level-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+}
+
+.rack-level-toolbar select {
+    min-width: 125px;
+}
+
+.rack-level-toolbar #rackLevelCount {
+    margin-left: auto;
+}
+
+/* Compact assignment controls */
+
+.rack-assignment > label {
+    margin-top: 12px;
+}
+
+#rackCurrentLocation {
+    margin: 7px 0 10px;
+    font-size: 12px;
+}
+
+.rack-assignment .rack-move-fields {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+}
+
+.rack-quantity-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.rack-quantity-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.rack-quantity-controls input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+.assignment-capacity-box {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 8px;
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.configure-rack, #assignmentConfigure {
+    justify-self: start;
+    color: var(--green);
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .rack-assignment .rack-move-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Keep the quantity and level inputs aligned; measurement shortcuts. */
+
+.rack-quantity-field {
+    gap: 0;
+}
+
+.rack-quantity-field > label {
+    margin-bottom: 0 !important;
+}
+
+.rack-quantity-controls {
+    align-items: stretch;
+}
+
+.rack-quantity-controls button {
+    margin-top: 6px;
+}
+
+.rack-quantity-field small {
+    margin-top: 6px;
+}
+
+.assignment-fixes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#assignmentEditGoods {
+    color: var(--green);
+    font-weight: 600;
+}
+
+.assignment-fixes:not(:has(button:not([hidden]))) {
+    display: none;
+}
+
+/* Find goods on the warehouse map (read-only). */
+
+.goods-locate-action {
+    display: grid;
+    gap: 6px;
+    margin-top: 18px;
+}
+
+.goods-locate-action button {
+    color: var(--green);
+    font-weight: 600;
+}
+
+.map-locator {
+    padding: 14px 17px;
+    border-bottom: 1px solid var(--border);
+}
+
+.map-locator form {
+    display: grid;
+    grid-template-columns: minmax(160px,1fr) minmax(150px,1fr) auto;
+    gap: 10px;
+    align-items: end;
+}
+
+.map-locator label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+}
+
+.map-locator input, .map-locator select {
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+}
+
+.map-locator > small {
+    display: block;
+    margin-top: 7px;
+}
+
+.map-locate-result {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    margin-top: 10px;
+    background: var(--background);
+}
+
+.map-locate-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.map-locate-heading p {
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+.map-locate-racks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0;
+}
+
+.map-result-rack {
+    font-size: 12px;
+    border-color: #b58b43;
+    text-align: left;
+}
+
+.map-result-rack[aria-pressed="true"] {
+    background: var(--soft);
+    border-color: var(--green);
+}
+
+.layout-rack.located-rack {
+    outline: 2px solid #b58b43;
+    outline-offset: 1px;
+}
+
+.layout-rack.located-rack.active-rack {
+    outline: 3px solid var(--green);
+    outline-offset: -5px;
+}
+
+@media (max-width: 650px) {
+    .map-locator form {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Warehouse size settings, only visible in Planning mode. */
+
+.warehouse-size-form {
+    padding: 16px 17px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+}
+
+.warehouse-size-form h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.warehouse-size-form p {
+    margin: 8px 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.warehouse-size-form .layout-fields {
+    margin: 12px 0;
+}
+
+.warehouse-size-form .layout-fields input[type=number] {
+    width: 125px;
+}
+
+#objectFootprint {
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+/* Eight small handles, visible only on the current selection in Planning mode. */
+
+.layout-map.editing, .layout-map.editing .selected-object {
+    overflow: visible;
+}
+
+.resize-handle {
+    position: absolute;
+    display: none;
+    width: 8px;
+    height: 8px;
+    background: var(--panel);
+    border: 1px solid var(--green);
+    border-radius: 1px;
+    z-index: 4;
+    touch-action: none;
+}
+
+.layout-map.editing.selected-map > .warehouse-resize, .layout-map.editing .selected-object > .resize-handle {
+    display: block;
+}
+
+.resize-nw {
+    left: 0;
+    top: 0;
+    transform: translate(-50%,-50%);
+    cursor: nwse-resize;
+}
+
+.resize-n {
+    left: 50%;
+    top: 0;
+    transform: translate(-50%,-50%);
+    cursor: ns-resize;
+}
+
+.resize-ne {
+    right: 0;
+    top: 0;
+    transform: translate(50%,-50%);
+    cursor: nesw-resize;
+}
+
+.resize-w {
+    left: 0;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    cursor: ew-resize;
+}
+
+.resize-e {
+    right: 0;
+    top: 50%;
+    transform: translate(50%,-50%);
+    cursor: ew-resize;
+}
+
+.resize-sw {
+    left: 0;
+    bottom: 0;
+    transform: translate(-50%,50%);
+    cursor: nesw-resize;
+}
+
+.resize-s {
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%,50%);
+    cursor: ns-resize;
+}
+
+.resize-se {
+    right: 0;
+    bottom: 0;
+    transform: translate(50%,50%);
+    cursor: nwse-resize;
+}
+
+.warehouse-resize {
+    z-index: 5;
+}
+
+.layout-map.editing.selected-map {
+    outline: 1px solid var(--green);
+}
+
+.layout-map.invalid-map {
+    outline: 3px solid #c54d41;
+}
+
+.invalid-object > .resize-handle, .invalid-map > .warehouse-resize {
+    border-color: #c54d41;
+}
+
+/* Inventory quick filters and stock status */
+
+#inventory .metrics {
+    grid-template-columns: repeat(4, minmax(0,1fr));
+}
+
+#inventory .metric {
+    min-width: 0;
+}
+
+.unassigned-metric {
+    text-align: left;
+}
+
+.unassigned-metric[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--soft);
+}
+
+#inventory .toolbar-actions {
+    flex-wrap: wrap;
+}
+
+.good-foot .status {
+    white-space: normal;
+    text-align: right;
+}
+
+@media(max-width:1250px) {
+    #inventory .metrics {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+/* V3.9: use existing Stockroom colors for history and backup tools. */
+
+.settings-panel {
+    max-width: 720px;
+    margin-bottom: 16px;
+}
+
+.settings-panel h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.settings-panel h3 {
+    margin: 16px 0 6px;
+    font-size: 15px;
+}
+
+.settings-panel hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+}
+
+.backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+#backupPreview {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    margin-top: 14px;
+}
+
+/* V3.10 role preview; only the server can enforce real authorization. */
+
+body.staff-role [data-admin-only] {
+    display: none !important;
+}
+
+/* V3.10.1 password-gated demo role switch. */
+
+.admin-access-button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+}
+
+.admin-dialog {
+    width: min(400px, calc(100% - 32px));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--text);
+    padding: 24px;
+    box-shadow: 0 12px 48px #14261e40;
+}
+
+.admin-dialog::backdrop {
+    background: #14261e66;
+}
+
+.admin-dialog h2 {
+    font-size: 20px;
+}
+
+.admin-dialog .form-actions {
+    margin-top: 18px;
+}
+
+.admin-dialog .admin-demo-note {
+    font-size: 11px;
+    text-align: center;
+    margin-top: 12px;
+}
+
+.dark #adminPasswordError {
+    color: #ff9b8d;
+}
+
+/* Rack color coding V1: border reflects stored goods' safety_status (read-only). */
+
+.rack-color-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    font-size: 12px;
+}
+
+.rack-color-legend strong {
+    font-size: 12px;
+}
+
+.rack-color-legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.rack-color-legend-items > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.rack-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--legend-color);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--legend-color) 20%, var(--panel));
+}
+
+.rack-color-legend small {
+    line-height: 1.45;
+}
+
+.layout-rack.rack-coded {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 2px solid var(--rack-type-color);
+    background: color-mix(in srgb, var(--rack-type-color) 20%, var(--panel));
+    color: var(--text);
+    box-shadow: none;
+}
+
+.layout-rack .rack-id-label {
+    display: block;
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.layout-rack .rack-type-label {
+    display: block;
+    max-width: 100%;
+    padding: 0 2px;
+    font-size: 9px;
+    font-weight: 650;
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Locate and selection use an outline rather than replacing the classification colors. */
+
+.layout-rack.rack-coded.located-rack {
+    outline: 2px solid #b58b43;
+    outline-offset: 1px;
+}
+
+.layout-rack.rack-coded.located-rack.active-rack {
+    outline: 3px solid var(--green);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 2px #b58b43;
+}
+
+.layout-rack.rack-coded.selected-object, .layout-rack.rack-coded.active-rack {
+    border-width: 3px;
+}
+
+.layout-object.invalid-object {
+    outline: 3px solid #c54d41;
+}
+
+/* Classification filter: read-only and suspended while editing geometry. */
+
+.zone-filter-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    padding: 12px 17px;
+    border-bottom: 1px solid var(--border);
+}
+
+.zone-filter-tools label {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    min-width: 0;
+}
+
+.zone-filter-tools small:last-child {
+    flex-basis: 100%;
+}
+
+.zone-filter-tools[hidden] {
+    display: none;
+}
+
+.map-locator-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.layout-object.classification-dimmed {
+    opacity: .18;
+}
+
+.layout-object.classification-dimmed:focus-visible, .layout-object.classification-dimmed:hover {
+    opacity: .65;
+}
+
+/* Ribbon editor: keep controls directly above the map. */
+
+.warehouse-ribbon {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.ribbon-quick,.ribbon-tabs,.ribbon-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ribbon-quick {
+    padding: 9px 14px;
+    min-height: 42px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ribbon-quick b {
+    color: var(--green);
+}
+
+.ribbon-selection {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.ribbon-history {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.ribbon-history button {
+    font-size: 12px;
+    padding: 5px 9px;
+}
+
+.ribbon-history small {
+    color: var(--muted);
+}
+
+.ribbon-tabs {
+    padding: 0 12px;
+    gap: 3px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ribbon-tabs button {
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    padding: 9px 14px;
+    border-bottom: 3px solid transparent;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.ribbon-tabs button[aria-pressed=true] {
+    color: var(--green);
+    border-bottom-color: var(--green);
+    font-weight: 700;
+}
+
+.ribbon-tools {
+    padding: 10px 14px;
+    gap: 6px;
+}
+
+.ribbon-tools button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    min-width: 75px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.ribbon-tools button span {
+    font-size: 19px;
+    line-height: 1.1;
+    color: var(--green);
+}
+
+.ribbon-tools #deleteObject span {
+    color: #c54d41;
+}
+
+.ribbon-view button {
+    min-height: 34px;
+    min-width: 36px;
+}
+
+.ribbon-view label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    margin-right: 8px;
+}
+
+.ribbon-hint {
+    padding: 12px 15px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.ribbon-properties {
+    margin: 0;
+    padding: 12px 14px;
+    display: grid;
+    gap: 8px;
+    background: var(--background);
+}
+
+.ribbon-properties h2 {
+    font-size: 14px;
+    color: var(--green);
+}
+
+.ribbon-properties h3 {
+    font-size: 12px;
+    margin: 0 0 5px;
+}
+
+.ribbon-properties p {
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.ribbon-properties .layout-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: end;
+}
+
+.ribbon-properties label {
+    font-size: 12px;
+    margin: 0;
+    min-width: 100px;
+}
+
+.ribbon-properties input,.ribbon-properties select {
+    font-size: 12px;
+    padding: 6px 8px;
+    max-width: 100%;
+}
+
+.ribbon-properties .layout-fields input[type=number] {
+    width: 100px;
+}
+
+.ribbon-properties .zone-classification-fields,.ribbon-properties .rack-assigned-field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ribbon-properties .form-actions {
+    justify-content: flex-end;
+}
+
+.ribbon-properties .form-actions button {
+    font-size: 12px;
+    padding: 7px 12px;
+}
+
+.ribbon-properties #objectFootprint {
+    margin-top: 6px;
+}
+
+.warehouse-ribbon .zone-filter-tools {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 10px 14px;
+}
+
+.warehouse-ribbon .zone-filter-tools small {
+    flex-basis: 100%;
+}
+
+.warehouse-ribbon .zone-filter-tools label {
+    min-width: 140px;
+}
+
+.layout-rack.floor-location.rack-coded {
+    border-style: dashed;
+    border-radius: 3px;
+}
+
+.layout-rack.floor-location .rack-id-label::before {
+    content: 'Floor · ';
+    font-size: 9px;
+}
+
+#planning .heading {
+    margin-bottom: 10px;
+}
+
+#planning .map-card {
+    margin-top: 10px;
+}
+
+#planning .map-scroll {
+    max-height: 65vh;
+    min-height: 240px;
+}
+
+@media(max-width:650px) {
+    .ribbon-tabs button {
+        padding: 8px 7px;
+        font-size: 12px;
+    }
+    .ribbon-properties .layout-fields {
+        gap: 6px;
+    }
+    .ribbon-history {
+        margin-left: 0;
+    }
+}
+
+.warehouse-switcher {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.warehouse-switcher label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.warehouse-switcher button {
+    min-height: 34px;
+    flex-direction: row;
+}
+
+#createWarehouseForm {
+    padding: 12px;
+    margin: 0 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+body:not(.system-admin-role) [data-system-admin-only] {
+    display: none !important;
+}
+
+/* Admin warehouse management: compact card dialog, independent of map flow. */
+
+.wh-management-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: #14261e70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.wh-management-dialog {
+    width: min(760px,100%);
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 20px 70px #10231b40;
+    overflow: hidden;
+}
+
+.wh-management-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.wh-management-header h2 {
+    font-size: 22px;
+    margin: 4px 0;
+}
+
+.wh-management-header .muted {
+    font-size: 12px;
+}
+
+.wh-management-toolbar,.wh-card-tools,.wh-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.wh-management-toolbar button,.wh-card-tools button,.wh-action-buttons button {
+    padding: 8px 11px;
+    font-size: 12px;
+    min-height: 34px;
+}
+
+#warehouseManagementClose {
+    font-size: 20px;
+    line-height: 16px;
+}
+
+.wh-management-body {
+    padding: 18px 22px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+}
+
+.wh-management-metrics {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+}
+
+.wh-management-metrics>div {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wh-management-metrics span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.wh-management-metrics strong {
+    font-size: 25px;
+    font-weight: 650;
+}
+
+.wh-management-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 12px 0;
+}
+
+.wh-management-list {
+    display: grid;
+    gap: 10px;
+}
+
+.wh-admin-entry {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px;
+    background: var(--panel);
+}
+
+.wh-card-heading,.wh-card-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wh-card-icon {
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    color: var(--green);
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    flex-shrink: 0;
+}
+
+.wh-card-details {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.wh-card-details b {
+    font-size: 15px;
+}
+
+.wh-card-details p,.wh-card-occupancy {
+    font-size: 12px;
+}
+
+.wh-card-status {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.wh-card-status.is-active {
+    color: var(--green);
+}
+
+.wh-card-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.wh-card-tools .wh-delete {
+    color: #b94f40;
+}
+
+body.dark .wh-card-tools .wh-delete {
+    color: #ff9b8d;
+}
+
+#warehouseManagementAction {
+    padding: 14px;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+}
+
+#warehouseManagementAction h3 {
+    margin: 0 0 6px;
+}
+
+#warehouseManagementAction label {
+    display: block;
+    margin: 10px 0 5px;
+}
+
+#warehouseActionInput {
+    width: 100%;
+}
+
+.wh-action-buttons {
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+#warehouseActionSubmit.wh-danger {
+    background: #b94f40;
+    border-color: #b94f40;
+    color: white;
+}
+
+.wh-audit-section {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 12px;
+}
+
+.wh-audit-section summary {
+    font-size: 13px;
+}
+
+.wh-audit-list {
+    max-height: 200px;
+    overflow: auto;
+    font-size: 12px;
+}
+
+.wh-audit-list p {
+    margin: 6px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+
+@media(max-width:550px) {
+    .wh-management-overlay {
+        padding: 8px;
+    }
+    .wh-management-dialog {
+        max-height: calc(100vh - 16px);
+    }
+    .wh-management-header,.wh-management-body {
+        padding: 12px;
+    }
+    .wh-management-metrics>div {
+        padding: 9px;
+    }
+    .wh-management-metrics span {
+        font-size: 11px;
+    }
+    .wh-card-footer {
+        align-items: flex-start;
+    }
+    .wh-card-tools {
+        width: 100%;
+    }
+}
+
+/* Warehouse assets are grouped inside the Admin planning ribbon. */
+
+.wh-asset-tools .wh-delete,.wh-asset-tools .wh-delete span {
+    color: #b94f40;
+}
+
+body.dark .wh-asset-tools .wh-delete,body.dark .wh-asset-tools .wh-delete span {
+    color: #ff9b8d;
+}
+
+#warehouseManagementAction .wh-legacy-warning:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.wh-legacy-warning input {
+    flex: none;
+    margin: 3px 0 0;
+}
+
+#warehouseAssetHint {
+    padding-top: 0;
+}
+
+.wh-status-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.wh-status-tabs button[aria-pressed="true"] {
+    border-color: var(--green);
+    font-weight: 700;
+    background: var(--soft);
+}
+
+@media(max-width:550px) {
+    .wh-management-metrics {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+#warehousePassword {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+}
+
+/* Independent functional areas and map views */
+
+.layout-area {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 2px;
+    border: 1px dashed var(--area-color);
+    background: color-mix(in srgb,var(--area-color) 20%,var(--panel));
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 650;
+    text-align: center;
+    overflow: hidden;
+}
+
+.layout-area[data-area-type="Obstacle"] {
+    background: repeating-linear-gradient(135deg,color-mix(in srgb,var(--area-color) 28%,var(--panel)) 0 5px,var(--panel) 5px 10px);
+    border-style: solid;
+}
+
+.layout-area[data-area-type="Entrance"],.layout-area[data-area-type="Emergency Exit"] {
+    border-width: 2px;
+    border-style: solid;
+}
+
+.layout-map[data-view="capacity"] .layout-zone,.layout-map[data-view="layout"] .layout-zone {
+    --zone-type-color: #94a3b8 !important;
+}
+
+.ribbon-tools label:has(#newAreaType),.ribbon-view label:has(#warehouseMapView) {
+    display: grid;
+    gap: 3px;
+}
+
+/* Functional map symbols and local editor shortcuts. */
+
+.layout-area {
+    background: color-mix(in srgb,var(--area-color) 9%,var(--panel));
+}
+
+.layout-area[data-area-type="Vehicle Lane"],.layout-area[data-area-type="Walkway"],.layout-area[data-area-type="Emergency Route"] {
+    isolation: isolate;
+}
+
+.layout-area[data-area-type="Vehicle Lane"]::before,.layout-area[data-area-type="Walkway"]::before,.layout-area[data-area-type="Emergency Route"]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    opacity: .45;
+}
+
+.layout-area[data-orientation="horizontal"]::before {
+    left: 5px;
+    right: 5px;
+    top: 50%;
+    border-top: 1px dashed var(--area-color);
+}
+
+.layout-area[data-orientation="vertical"]::before {
+    top: 5px;
+    bottom: 5px;
+    left: 50%;
+    border-left: 1px dashed var(--area-color);
+}
+
+.layout-area[data-area-type="Obstacle"] {
+    background: repeating-linear-gradient(135deg,color-mix(in srgb,var(--area-color) 24%,var(--panel)) 0 5px,var(--panel) 5px 10px);
+}
+
+/* Doors are wall markers, not filled storage rectangles. Keep the existing
+   geometry as an invisible reserved clearance / editing hit area. */
+
+.layout-area[data-edge] {
+    display: block;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    z-index: 3;
+}
+
+.layout-area[data-edge]::before {
+    content: '';
+    position: absolute;
+    background: var(--area-color);
+    border-radius: 2px;
+    pointer-events: none;
+}
+
+.layout-area[data-edge="left"]::before {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+}
+
+.layout-area[data-edge="right"]::before {
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+}
+
+.layout-area[data-edge="top"]::before {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.layout-area[data-edge="bottom"]::before {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.layout-area[data-edge="legacy"] {
+    outline: 1px dashed #d97706;
+    outline-offset: -1px;
+}
+
+.layout-map.editing .layout-area[data-edge]:hover,.layout-map.editing .layout-area[data-edge].selected-object {
+    background: color-mix(in srgb,var(--area-color) 9%,transparent);
+}
+
+.door-marker-label {
+    position: absolute;
+    width: 38px;
+    height: 18px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    background: #16835a;
+    color: #fff;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 700;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.door-marker-label[hidden] {
+    display: none;
+}
+
+.layout-area[data-area-type="Entrance"] .door-marker-label {
+    background: #475569;
+}
+
+.layout-map.editing .position-locked {
+    cursor: not-allowed;
+}
+
+.layout-map.editing .position-locked::after {
+    content: '🔒';
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: 10px;
+}
+
+.layout-map.editing .position-locked>.resize-handle,.layout-map.editing .multi-selected>.resize-handle {
+    display: none;
+}
+
+.layout-map.editing .multi-selected {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+}
+
+.planner-context-menu {
+    position: fixed;
+    z-index: 1000;
+    min-width: 165px;
+    padding: 5px;
+    display: grid;
+    gap: 3px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    box-shadow: 0 8px 25px #0003;
+}
+
+.planner-context-menu[hidden] {
+    display: none;
+}
+
+.planner-context-menu button {
+    text-align: left;
+    padding: 8px 12px;
+}
+
+/* Local SVG icon system — inherits theme colors; no icon font or CDN. */
+
+.tool-icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+    pointer-events: none;
+}
+
+#planning button:has(>.tool-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+#planning .ribbon-tools button:has(>.tool-icon) {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 59px;
+}
+
+#planning .ribbon-tools button .tool-icon {
+    width: 25px;
+    height: 25px;
+    color: var(--green);
+}
+
+#planning .ribbon-tools button .tool-label {
+    font-size: 12px;
+    line-height: 1.2;
+    color: inherit;
+}
+
+#planning .ribbon-tools button.wh-delete .tool-icon,#planning #deleteObject .tool-icon {
+    color: #b94f40;
+}
+
+#planning #archiveWarehouse .tool-icon {
+    color: #a96a22;
+}
+
+body.dark #planning .ribbon-tools button.wh-delete .tool-icon,body.dark #planning #deleteObject .tool-icon {
+    color: #ff9b8d;
+}
+
+body.dark #planning #archiveWarehouse .tool-icon {
+    color: #efbc75;
+}
+
+#planning .ribbon-view button:has(>.tool-icon) {
+    flex-direction: row;
+    min-height: 36px;
+    min-width: 36px;
+}
+
+#planning .ribbon-view button .tool-icon,#planning .ribbon-history .tool-icon {
+    width: 17px;
+    height: 17px;
+}
+
+.tool-select-label {
+    display: grid;
+    gap: 3px;
+}
+
+.tool-select-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tool-select-title .tool-icon,.rack-color-legend .tool-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+}
+
+#planning .planner-context-menu {
+    min-width: 192px;
+    padding: 5px;
+    gap: 2px;
+    border-radius: 10px;
+    box-shadow: 0 8px 26px #0002;
+}
+
+.planner-context-title {
+    padding: 7px 9px 8px;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+    max-width: 250px;
+}
+
+#planning .planner-context-menu button:has(>.tool-icon) {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    border-radius: 5px;
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+#planning .planner-context-menu button:hover:not(:disabled) {
+    background: var(--soft);
+}
+
+.planner-context-menu button .tool-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+}
+
+#planning .planner-context-menu [data-editor-action="delete"] {
+    color: #b94f40;
+    margin-top: 3px;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 5px 5px;
+}
+
+.planner-context-menu [data-editor-action="delete"] .tool-icon {
+    color: inherit;
+}
+
+body.dark #planning .planner-context-menu [data-editor-action="delete"] {
+    color: #ff9b8d;
+}
+
+.wh-card-icon .tool-icon {
+    width: 25px;
+    height: 25px;
+}
+
+.wh-card-tools .tool-icon,.wh-management-toolbar .tool-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Available volume overview: uses the same snapshot and theme as the map. */
+
+.layout-map[data-view="available"] .layout-zone {
+    --zone-type-color: #94a3b8 !important;
+}
+
+.layout-rack.space-dimmed {
+    opacity: .18;
+}
+
+.layout-rack.space-dimmed:hover,.layout-rack.space-dimmed:focus-visible {
+    opacity: .65;
+}
+
+#quickAvailableSpace[aria-pressed="true"] {
+    background: var(--soft);
+    color: var(--green);
+    border-color: var(--green);
+}
+
+.space-overview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.space-overview-heading label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.space-overview-scroll {
+    overflow: auto;
+    max-height: 360px;
+    margin: 12px 0;
+}
+
+.space-overview-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.space-overview-table th,.space-overview-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.space-overview-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+    white-space: nowrap;
+}
+
+.space-overview-table small {
+    display: block;
+    margin-top: 4px;
+}
+
+.space-overview-table td:last-child {
+    white-space: nowrap;
+}
+
+.space-overview-table button {
+    padding: 6px 9px;
+    margin: 2px;
+}
+
+/* Explicit resize mode: temporary geometry only, until Apply. */
+
+#planning .resize-panel {
+    position: fixed;
+    z-index: 1001;
+    width: 270px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 8px);
+    overflow: auto;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px #0003;
+    font-size: 12px;
+}
+
+.resize-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--soft);
+    border-bottom: 1px solid var(--border);
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+}
+
+.resize-panel-header button {
+    padding: 2px 8px;
+    font-size: 18px;
+    line-height: 1.2;
+}
+
+.resize-panel-body {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+}
+
+.resize-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.resize-inputs label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.resize-inputs input {
+    width: 100%;
+    min-width: 0;
+    padding: 7px;
+}
+
+.resize-metrics {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    margin: 0;
+    padding: 9px 0;
+    border-block: 1px solid var(--border);
+}
+
+.resize-metrics dt {
+    color: var(--muted);
+}
+
+.resize-metrics dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#resizeChange {
+    color: var(--green);
+}
+
+#resizeChange.resize-negative {
+    color: #b87c23;
+}
+
+.resize-notice {
+    padding: 8px;
+    border-radius: 5px;
+    background: color-mix(in srgb,#e6a23c 12%,var(--panel));
+    overflow-wrap: anywhere;
+}
+
+.resize-notice.resize-error {
+    color: #b94141;
+    background: color-mix(in srgb,#d56b5f 12%,var(--panel));
+}
+
+body.dark .resize-notice.resize-error {
+    color: #ffaaa0;
+}
+
+.resize-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.resize-actions button {
+    padding: 7px 12px;
+}
+
+.layout-map.editing .layout-rack.resize-active {
+    outline: 2px solid #3b82f6;
+    outline-offset: 1px;
+    overflow: visible;
+    z-index: 6;
+}
+
+.layout-map.editing .layout-rack.resize-active.invalid-object {
+    outline: 3px solid #c54d41;
+}
+
+.layout-map.editing .resize-active>.resize-handle {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid #3b82f6;
+    background: var(--panel);
+}
+
+.layout-map.editing .resize-active.invalid-object>.resize-handle {
+    border-color: #c54d41;
+}
+
+.resize-original-outline {
+    position: absolute;
+    z-index: 5;
+    border: 1px dashed var(--muted);
+    pointer-events: none;
+}
+
+.resize-dimension-label {
+    position: absolute;
+    pointer-events: none;
+    background: var(--panel);
+    color: #2563eb;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    white-space: nowrap;
+    z-index: 7;
+}
+
+body.dark .resize-dimension-label {
+    color: #93c5fd;
+}
+
+.resize-length-label {
+    left: 50%;
+    top: -9px;
+    transform: translate(-50%,-100%);
+}
+
+.resize-width-label {
+    left: calc(100% + 9px);
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.resize-levels {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+}
+
+.resize-levels strong {
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--soft);
+    font-weight: 600;
+}
+
+/* Storage search: show incompatible records without permitting assignment. */
+
+.assignment-classification-warning {
+    padding: 10px 12px;
+    margin: 8px 0;
+    border: 1px solid #b94f40;
+    border-radius: 8px;
+    color: #a5382e;
+    background: var(--panel);
+    font-size: 13px;
+}
+
+body.dark .assignment-classification-warning {
+    color: #ffb4a8;
+}
+
+.assignment-suitable-action {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.assignment-suitable-action:has(button[hidden]) {
+    display: none;
+}
+
+#assignmentFindSuitable {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green);
+    font-weight: 600;
+}
+
+/* Goods inventory: independent detail and map shortcut controls. */
+.goods-card-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.goods-card-entry > .good {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+}
+
+.goods-location-shortcut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.goods-location-shortcut .ico {
+    width: 16px;
+    height: 16px;
+}
+
+.goods-location-shortcut:disabled {
+    color: var(--muted);
+}
+
+.list-view .goods-card-entry {
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.list-view .goods-location-shortcut {
+    flex: 0 0 auto;
+    align-self: center;
+}
+
+.goods-location-cell {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    .list-view .goods-card-entry {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .list-view .goods-location-shortcut {
+        align-self: stretch;
+    }
+}
+
+/* Goods form validation, scoped to Add / Edit goods. */
+#goodsForm [aria-invalid="true"] {
+    border-color: #bc3c32;
+    outline-color: #bc3c32;
+}
+#goodsForm .goods-field-error {
+    display: block;
+    color: #b32e24;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+}
+#goodsForm .goods-field-error[hidden] { display: none; }
+body.dark #goodsForm [aria-invalid="true"] {
+    border-color: #ff9b8d;
+    outline-color: #ff9b8d;
+}
+body.dark #goodsForm .goods-field-error { color: #ff9b8d; }

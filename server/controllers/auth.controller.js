@@ -58,19 +58,19 @@ exports.login = async (req, res, next) => {
 exports.logout = (req, res, next) => {
   if (!req.session) {
     res.clearCookie("connect.sid", { path: "/" });
-    return res.json({ message: "Logged out successfully" });
+    return res.json({ message: "Logged out." });
   }
 
   req.session.destroy((err) => {
     res.clearCookie("connect.sid", { path: "/" });
     if (err) return next(err);
-    return res.json({ message: "Logged out successfully" });
+    return res.json({ message: "Logged out." });
   });
 };
 
 exports.me = (req, res) => {
   if (!req.session || !req.session.user) {
-    return res.status(401).json({ error: "Not authenticated" });
+    return res.status(401).json({ error: "Not authenticated." });
   }
   return res.json({ user: req.session.user });
 };

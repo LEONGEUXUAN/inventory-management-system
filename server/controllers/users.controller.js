@@ -39,7 +39,6 @@ async function nextUserId(executor = pool) {
 async function findUser(id, executor = pool) {
   const [rows] = await executor.execute(
     `SELECT u.UserID, u.Username, u.Role, u.Status,
-            (SELECT COUNT(*) FROM StockTransaction legacy WHERE legacy.UserID = u.UserID) +
             (SELECT COUNT(*) FROM stock_transaction modern WHERE modern.recorded_by = u.UserID) AS transactionCount
        FROM Users u
       WHERE u.UserID = ?`,
@@ -53,7 +52,6 @@ async function listUsers(executor = pool, id = null) {
   const params = id ? [id] : [];
   const [rows] = await executor.execute(
     `SELECT u.UserID, u.Username, u.Role, u.Status,
-            (SELECT COUNT(*) FROM StockTransaction legacy WHERE legacy.UserID = u.UserID) +
             (SELECT COUNT(*) FROM stock_transaction modern WHERE modern.recorded_by = u.UserID) AS transactionCount
        FROM Users u
        ${where}
@@ -66,9 +64,8 @@ async function listUsers(executor = pool, id = null) {
 async function countUserTransactions(id, executor = pool) {
   const [rows] = await executor.execute(
     `SELECT
-       (SELECT COUNT(*) FROM StockTransaction WHERE UserID = ?) +
        (SELECT COUNT(*) FROM stock_transaction WHERE recorded_by = ?) AS transactionCount`,
-    [id, id]
+    [id]
   );
   return Number(rows[0].transactionCount || 0);
 }
@@ -89,7 +86,7 @@ exports.getUserById = async (req, res, next) => {
   try {
     const actor = req.session.user;
     if (actor.role !== "Admin" && actor.id !== req.params.id) {
-      return res.status(403).json({ error: "Staff may only view their own profile." });
+      return res.status(403).json({ error: "Staff can only view their own profile." });
     }
 
     const row = await findUser(req.params.id);
@@ -110,15 +107,15 @@ exports.createUser = async (req, res, next) => {
     if (!username || !password || !role || !status) {
       return res.status(400).json({ error: "Username, password, role, and status are required." });
     }
-    if (password.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters." });
-    if (!["Admin", "Staff"].includes(role)) return res.status(400).json({ error: "Role must be Admin or Staff." });
+    if (password.length < 8 || Buffer.byteLength(password)>72) return res.status(400).json({ error: "Password must be at least 8 characters and at most 72 UTF-8 bytes." });
+    if (!["Staff", "Manager"].includes(role)) return res.status(400).json({ error: "Role must be Staff or Manager." });
     if (!["Active", "Inactive"].includes(status)) return res.status(400).json({ error: "Status must be Active or Inactive." });
 
     const [duplicates] = await pool.execute(
       "SELECT UserID FROM Users WHERE LOWER(Username) = LOWER(?) LIMIT 1",
       [username]
     );
-    if (duplicates.length) return res.status(409).json({ error: "Username already exists." });
+    if (duplicates.length) return res.status(409).json({ error: "Username already taken." });
 
     const userId = await nextUserId();
     const passwordHash = await bcrypt.hash(password, 10);
@@ -128,9 +125,9 @@ exports.createUser = async (req, res, next) => {
     );
 
     const row = await findUser(userId);
-    return res.status(201).json({ data: userFromRow(row), message: "User created successfully." });
+    return res.status(201).json({ data: userFromRow(row), message: "User added." });
   } catch (err) {
-    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Username already exists."));
+    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Username already taken."));
     return next(err);
   }
 };
@@ -142,15 +139,23 @@ exports.updateUser = async (req, res, next) => {
     const existing = await findUser(id);
     if (!existing) return res.status(404).json({ error: "User not found." });
 
-    // Staff updates cannot include identity, role, or status fields.
+    // Self-service profiles cannot change identity or access fields.
     const restrictedFields = ["UserID", "userid", "userId", "id", "Role", "role", "Status", "status"];
-    if (actor.role === "Staff") {
-      if (actor.id !== id) return res.status(403).json({ error: "Staff may only update their own profile." });
+    if (existing.Role === "Admin") {
+      if (actor.role !== "Admin" || actor.id !== id) {
+        return res.status(403).json({ error: "Only the Admin can update their own profile." });
+      }
       if (hasField(req.body, restrictedFields)) {
-        return res.status(400).json({ error: "Staff may only update Username and Password." });
+        return res.status(400).json({ error: "Admins can change only username and password." });
+      }
+    }
+    if (actor.role !== "Admin") {
+      if (actor.id !== id) return res.status(403).json({ error: "Staff can only update their own profile." });
+      if (hasField(req.body, restrictedFields)) {
+        return res.status(400).json({ error: "Staff can change only username and password." });
       }
     } else if (hasField(req.body, ["UserID", "userid", "userId", "id"])) {
-      return res.status(400).json({ error: "UserID cannot be changed." });
+      return res.status(400).json({ error: "User ID cannot be changed." });
     }
 
     const username = String(readField(req.body, "Username") ?? existing.Username).trim();
@@ -163,25 +168,23 @@ exports.updateUser = async (req, res, next) => {
     const passwordValue = readField(req.body, "Password");
 
     if (!username) return res.status(400).json({ error: "Username is required." });
-    if (!["Admin", "Staff"].includes(role)) return res.status(400).json({ error: "Role must be Admin or Staff." });
+    if (!["Admin", "Manager", "Staff"].includes(role) || (role === "Admin" && existing.Role !== "Admin")) return res.status(400).json({ error: "The system Admin is protected." });
+    if (existing.Role === "Admin" && (role !== "Admin" || status !== "Active")) return res.status(403).json({error:"The system Admin is protected."});
     if (!["Active", "Inactive"].includes(status)) return res.status(400).json({ error: "Status must be Active or Inactive." });
-    if (actor.role === "Admin" && id === actor.id && existing.Role === "Admin" && role !== "Admin") {
-      return res.status(400).json({ error: "You cannot change your own Admin role. Ask another administrator to change it." });
-    }
     if (id === actor.id && status !== existing.Status) {
       return res.status(400).json({
         error: status === "Inactive" ? "Cannot deactivate your own account." : "You cannot change your own account status."
       });
     }
-    if (passwordValue !== undefined && String(passwordValue) !== "" && String(passwordValue).length < 8) {
-      return res.status(400).json({ error: "Password must be at least 8 characters." });
+    if (passwordValue !== undefined && String(passwordValue) !== "" && (String(passwordValue).length < 8 || Buffer.byteLength(String(passwordValue))>72)) {
+      return res.status(400).json({ error: "Password must be at least 8 characters and at most 72 UTF-8 bytes." });
     }
 
     const [duplicates] = await pool.execute(
       "SELECT UserID FROM Users WHERE LOWER(Username) = LOWER(?) AND UserID <> ? LIMIT 1",
       [username, id]
     );
-    if (duplicates.length) return res.status(409).json({ error: "Username already exists." });
+    if (duplicates.length) return res.status(409).json({ error: "Username already taken." });
 
     if (status === "Inactive" && existing.Status !== "Inactive") {
       // Retain accounts referenced by stock history.
@@ -192,7 +195,7 @@ exports.updateUser = async (req, res, next) => {
 
     const updates = ["Username = ?"];
     const values = [username];
-    if (actor.role === "Admin") {
+    if (actor.role === "Admin" && existing.Role !== "Admin") {
       updates.push("Role = ?", "Status = ?");
       values.push(role, status);
     }
@@ -212,9 +215,9 @@ exports.updateUser = async (req, res, next) => {
         status: row.Status
       };
     }
-    return res.json({ data: userFromRow(row), message: "User updated successfully." });
+    return res.json({ data: userFromRow(row), message: "User updated." });
   } catch (err) {
-    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Username already exists."));
+    if (err.code === "ER_DUP_ENTRY") return next(httpError(409, "Username already taken."));
     return next(err);
   }
 };
@@ -225,6 +228,7 @@ exports.deactivateUser = async (req, res, next) => {
     const existing = await findUser(id);
     if (!existing) return res.status(404).json({ error: "User not found." });
     // Prevent the current administrator from locking themselves out.
+    if (existing.Role === "Admin") return res.status(403).json({error:"The Admin account cannot be deactivated."});
     if (id === req.session.user.id) return res.status(400).json({ error: "Cannot deactivate your own account." });
 
     // Retain accounts referenced by stock history.
@@ -234,7 +238,7 @@ exports.deactivateUser = async (req, res, next) => {
 
     await pool.execute("UPDATE Users SET Status = 'Inactive' WHERE UserID = ?", [id]);
     const updated = await findUser(id);
-    return res.json({ data: userFromRow(updated), message: "User deactivated successfully." });
+    return res.json({ data: userFromRow(updated), message: "User deactivated." });
   } catch (err) {
     return next(err);
   }

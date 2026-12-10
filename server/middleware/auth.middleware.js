@@ -33,6 +33,7 @@ async function refreshActiveSession(req) {
   const user = rows[0];
   if (!user || user.Status !== "Active") return null;
 
+  req.user = user;
   req.session.user = sessionUserFromRow(user);
   return req.session.user;
 }
@@ -70,4 +71,10 @@ async function requireAdmin(req, res, next) {
   }
 }
 
-module.exports = { requireAuth, requireAdmin };
+function requireManager(req, res, next) {
+  return requireAuth(req, res, () => {
+    if (!["Admin", "Manager"].includes(req.session.user.role)) return res.status(403).json({error: "Manager or Admin permission required."});
+    next();
+  });
+}
+module.exports = { requireAuth, requireAdmin, requireManager };

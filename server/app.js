@@ -13,7 +13,7 @@ if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
 
 const sessionSecret = process.env.SESSION_SECRET || "ims_dev_secret";
 
-app.use(express.json());
+app.use(express.json({ limit: "4mb" }));
 app.use(
   session({
     secret: sessionSecret,
@@ -33,8 +33,9 @@ app.use(express.static(path.join(__dirname, "../public")));
 app.use("/api/auth", require("./routes/auth.routes"));
 app.use("/api/users", require("./routes/users.routes"));
 app.use("/api/suppliers", require("./routes/suppliers.routes"));
-app.use("/api", require("./routes/goods.routes"));
-app.use("/api", require("./routes/warehouse.routes"));
+app.use("/api/stockroom", require("./stockroom/routes"));
+// Read-only compatibility endpoint for Dashboard and Transaction UI.
+app.use("/api", require("./routes/inventory-read.routes"));
 app.use("/api", require("./routes/transactions.routes"));
 app.use("/api", require("./routes/feedback.routes"));
 
@@ -44,6 +45,7 @@ app.get("/api/health", (req, res) => {
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`IMS server running at http://localhost:${PORT}`);
+if (require.main === module) app.listen(PORT, "127.0.0.1", () => {
+  console.log(`IMS server running at http://127.0.0.1:${PORT}`);
 });
+module.exports = app;

@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const {tx, query, fail} = require('./goods.service');
 
 const STATUSES = ['Pending', 'Approved', 'Denied'];
-const SETUP_HINT = ' Run database/07_feedback.sql as root in MySQL Workbench once.';
+const SETUP_HINT = ' Initialize ims_integration using SQL files 01–04.';
 const ID_PATTERN = /^F\d{3,9}$/;
 
 function feedbackRecord(r) {
@@ -61,7 +61,7 @@ async function changeFeedback(db, action, id, body) {
                 while ((await query(c, 'SELECT feedback_id FROM feedback WHERE feedback_id=?', [newId])).length);
                 const userId = typeof body?.userId === 'string' ? body.userId.trim() : '';
                 if (!/^U\d{3}$/.test(userId)) fail('A valid signed-in user is required.');
-                await query(c, 'INSERT INTO feedback (feedback_id,FeedbackID,UserID,submitted_by,Description,Status) VALUES (?,?,?,?,?,?)', [newId, newId, userId, ...values]);
+                await query(c, 'INSERT INTO feedback (feedback_id,UserID,submitted_by,description,status) VALUES (?,?,?,?,?)', [newId, userId, ...values]);
                 await query(c, "UPDATE id_sequence SET next_number=? WHERE entity='feedback'", [n]);
                 return {id: newId};
             }
@@ -72,7 +72,7 @@ async function changeFeedback(db, action, id, body) {
                 await query(c, 'DELETE FROM feedback WHERE feedback_id=?', [id]);
                 return {id};
             }
-            await query(c, 'UPDATE feedback SET submitted_by=?,description=?,status=? WHERE feedback_id=?', [...values, id]);
+            await query(c, 'UPDATE feedback SET description=?,status=? WHERE feedback_id=?', [values[1],values[2],id]);
             return {id};
         });
     } catch (e) { throw setupError(e); }

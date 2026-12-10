@@ -76,7 +76,7 @@ async function performDatabaseRefresh(background) {
         const changed=applyDatabaseSnapshot(data);
         get('storageWarning').hidden=true;
         get('addButton').disabled=false;
-        if (changed || !wasReady) { displayGoods(); renderLayout(); }
+        if (changed || !wasReady) { if (currentPage !== "transactions" && currentPage !== "reports") {displayGoods(); renderLayout();} }
         return true;
     } catch(e) {
         if (background && syncPaused()) return false;
@@ -84,7 +84,7 @@ async function performDatabaseRefresh(background) {
         storageReady=false; get('addButton').disabled=true;
         get('storageWarning').textContent='Database unavailable. Showing last loaded data, read-only. Automatic retry when available.';
         get('storageWarning').hidden=false;
-        if (wasReady) { displayGoods(); renderLayout(); }
+        if (wasReady && currentPage !== "transactions" && currentPage !== "reports") { displayGoods(); renderLayout(); }
         console.warn('Database refresh failed:',e.message);
         return false;
     }

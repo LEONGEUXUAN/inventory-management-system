@@ -1,0 +1,53 @@
+/* An embedded Stockroom page uses the team's sidebar and does not repeat navigation. */
+
+body.stockroom-embedded {
+    display: block;
+    min-width: 0;
+    background: var(--background);
+}
+
+body.stockroom-embedded > .sidebar {
+    display: none !important;
+}
+
+body.stockroom-embedded > main {
+    width: 100%;
+    min-width: 0;
+}
+
+body.stockroom-embedded > main > header {
+    display: none !important;
+}
+
+body.stockroom-embedded .page {
+    max-width: none;
+    padding: 28px 30px 40px;
+}
+
+body.stockroom-embedded .goods-grid:not(.list-view) {
+    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+}
+
+/* Do not show invented zero statistics when the database never loaded. */
+
+body.stockroom-embedded.stockroom-no-data #inventory .metrics,
+body.stockroom-embedded.stockroom-no-data #inventory .toolbar,
+body.stockroom-embedded.stockroom-no-data #inventory .list-heading,
+body.stockroom-embedded.stockroom-no-data #inventory .goods-grid,
+body.stockroom-embedded.stockroom-no-data #inventory #emptyState {
+    display: none !important;
+}
+
+@media (max-width: 750px) {
+    body.stockroom-embedded .page {
+        padding: 16px;
+    }
+}
+
+body.dark {
+    color-scheme: dark;
+}
+
+body.dark .error, body.dark .danger, body.dark .ribbon-tools #deleteObject span {
+    color: #ff9b8d;
+}

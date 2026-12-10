@@ -1,0 +1,136 @@
+/* Shared shell and teammate module theme. Loaded after the original CSS. */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.theme-toggle svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+.theme-toggle:focus-visible {
+    outline: 2px solid #70a68c;
+    outline-offset: 2px;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #151b1a;
+    --surface: #202826;
+    --surface-subtle: #283330;
+    --text: #e9efeb;
+    --text-secondary: #a2b0a8;
+    --text-muted: #a2b0a8;
+    --border: #35413c;
+    --border-strong: #485951;
+    --accent: #80c4a4;
+    --accent-hover: #a4d8bc;
+    --accent-soft: #30483e;
+    --success: #80c4a4;
+    --warning: #efbc75;
+    --danger: #ff9b8d;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .2);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, .4);
+
+    --saas-bg: var(--bg);
+    --saas-surface: var(--surface);
+    --saas-border: var(--border);
+    --saas-text: var(--text);
+    --saas-muted: var(--text-muted);
+    --saas-green: var(--accent);
+    --saas-green-hover: var(--accent-hover);
+    --saas-green-soft: var(--accent-soft);
+
+    --stock-green: var(--accent);
+    --stock-green-hover: var(--accent-hover);
+    --stock-green-soft: var(--accent-soft);
+    --stock-page: var(--bg);
+    --stock-surface: var(--surface);
+    --stock-panel: var(--surface-subtle);
+    --stock-text: var(--text);
+    --stock-muted: var(--text-muted);
+    --stock-border: var(--border);
+    --stock-input-border: var(--border-strong);
+    --stock-warning: var(--warning);
+    --stock-danger: var(--danger);
+}
+
+/* Shell navigation, dashboard and user/supplier screens. */
+html[data-theme="dark"] :is(.nav-parent:hover, .nav-foot:hover, .nav-subitem:hover, .workspace-breadcrumb) {
+    background: var(--surface-subtle);
+}
+html[data-theme="dark"] :is(.brand-mark, .toast, .stock-button.primary, .avatar.admin) {
+    background: #275d4b;
+    color: #fff;
+}
+html[data-theme="dark"] .stock-button.primary:hover {
+    background: #34765b;
+}
+html[data-theme="dark"] :is(.stock-button.secondary, .overview-shortcut, .search-control,
+    .search-panel select, .table-card, .action-link, .form-card, .side-card,
+    .detail-card, .profile-panel, .stock-input, .stock-select, .stock-textarea,
+    .info-box, .order-item, .profile-field-grid > div) {
+    background: var(--surface);
+}
+html[data-theme="dark"] :is(.stock-button.secondary:hover, .overview-shortcut:hover,
+    .data-table th, .data-table tbody tr:hover td, .stock-input[readonly],
+    .subtle-card, .status.inactive, .role) {
+    background: var(--surface-subtle);
+}
+html[data-theme="dark"] :is(.action-link:hover, .order-item:hover, .order-item.selected) {
+    background: var(--accent-soft);
+    border-color: var(--border-strong);
+}
+html[data-theme="dark"] .data-table td {
+    border-color: var(--border);
+}
+html[data-theme="dark"] :is(.stock-button.danger, .action-link.danger) {
+    background: #452f2d;
+    border-color: #744a44;
+    color: var(--danger);
+}
+html[data-theme="dark"] .action-link.danger:disabled {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--text-muted);
+}
+html[data-theme="dark"] :is(.warning-banner, .modal-alert, .status.low, .order-status.pending) {
+    background: #483923;
+    color: var(--warning);
+    border-color: #735b36;
+}
+html[data-theme="dark"] .search-control input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Login and sign-out screens. */
+html[data-theme="dark"] :is(.login-card, .logout-card, .login-field input) {
+    background: var(--surface);
+    border-color: var(--border);
+}
+html[data-theme="dark"] :is(.login-help, .login-footer, .logout-footer) {
+    color: var(--text-muted);
+}
+html[data-theme="dark"] .login-message {
+    background: #452f2d;
+    border-color: #744a44;
+    color: var(--danger);
+}
+
+/* Transaction, report and feedback iframe. Uses its own existing theme variables. */
+html[data-theme="dark"] body.dark :is(.confirm-dialog, dialog) {
+    background: var(--panel, var(--surface));
+    color: var(--text);
+    border-color: var(--border);
+}
+html[data-theme="dark"] body.dark :is(.error, .danger) {
+    color: var(--danger);
+}
+html[data-theme="dark"] body.dark .module-load-error {
+    background: #452f2d;
+    color: var(--danger);
+    border-color: #744a44;
+}

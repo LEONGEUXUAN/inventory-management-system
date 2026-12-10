@@ -27,7 +27,7 @@ exports.updateTransaction = async (req, res, next) => {
       ...req.body,
       recordedBy: String(req.session.user.id)
     };
-    return res.json(await transactionsService.changeTransaction(pool, "update", req.params.id, body));
+    return res.json(await transactionsService.changeTransaction(pool, "update", req.params.id, body, req.session.user.id));
   } catch (err) {
     return next(err);
   }
@@ -35,7 +35,7 @@ exports.updateTransaction = async (req, res, next) => {
 
 exports.deleteTransaction = async (req, res, next) => {
   try {
-    return res.json(await transactionsService.changeTransaction(pool, "delete", req.params.id, req.body));
+    return res.json(await transactionsService.changeTransaction(pool, "delete", req.params.id, req.body, req.session.user.id));
   } catch (err) {
     return next(err);
   }
@@ -43,7 +43,7 @@ exports.deleteTransaction = async (req, res, next) => {
 
 exports.bulkDeleteTransactions = async (req, res, next) => {
   try {
-    return res.json(await transactionsService.bulkDeleteTransactions(pool, req.body?.items));
+    return res.json(await transactionsService.bulkDeleteTransactions(pool, req.body?.items, req.session.user.id));
   } catch (err) {
     return next(err);
   }
@@ -61,7 +61,7 @@ exports.createReport = async (req, res, next) => {
   try {
     const body = {
       ...req.body,
-      generatedBy: String(req.body?.UserID || req.body?.generatedBy || req.session.user.id)
+      generatedBy: String(req.session.user.id)
     };
     return res.status(201).json(await transactionsService.generateReport(pool, body));
   } catch (err) {

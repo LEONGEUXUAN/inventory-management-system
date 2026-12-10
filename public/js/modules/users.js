@@ -8,6 +8,12 @@ function activeUser() {
   return getCachedUser() || { id: "", username: "", role: "Staff", status: "Inactive" };
 }
 
+function passwordError(password) {
+  return password.length < 8 || new TextEncoder().encode(password).length > 72
+    ? "Password must be at least 8 characters and at most 72 UTF-8 bytes."
+    : "";
+}
+
 function userRow(user) {
   const action = user.status === "Inactive"
     ? `<button class="action-link" data-user-action="activate" data-user-id="${escapeHtml(user.id)}">Activate</button>`
@@ -97,15 +103,15 @@ export async function renderUsers(container) {
         <div class="metric-card"><div class="metric-copy"><div class="metric-label">Inactive Users</div><div class="metric-value">${inactive}</div></div><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div>
       </div>
       <div class="search-panel">
-        <div class="search-control"><input id="user-search" placeholder="Search by UserID, username, or role..." /></div>
-        <select id="user-role-filter"><option value="">All Roles</option><option>Admin</option><option>Staff</option></select>
+        <div class="search-control"><input id="user-search" placeholder="Search by User ID, username, or role" /></div>
+        <select id="user-role-filter"><option value="">All Roles</option><option>Admin</option><option>Manager</option><option>Staff</option></select>
         <select id="user-status-filter"><option value="">All Statuses</option><option>Active</option><option>Inactive</option></select>
       </div>
       <div class="table-card"><table class="data-table"><thead><tr><th>UserID</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="user-table-body">${users.map(userRow).join("")}</tbody></table></div>
     </div>`;
     bindUserList(container, users);
   } catch (error) {
-    renderError(container, error.message || "Unable to load users.");
+    renderError(container, error.message || "Could not load users.");
   }
 }
 
@@ -117,7 +123,7 @@ function renderAddUser(container) {
       <h3>Account credentials</h3><p class="form-intro">Create a new operator or administrator account.</p>
       <div class="form-grid">
         <div><label class="form-label">Username <em>*</em></label><input class="stock-input" name="username" maxlength="50" required /></div>
-        <div><label class="form-label">Role <em>*</em></label><select class="stock-select" name="role" required><option value="Staff">Staff</option><option value="Admin">Admin</option></select></div>
+        <div><label class="form-label">Role <em>*</em></label><select class="stock-select" name="role" required><option value="Staff">Staff</option><option value="Manager">Manager</option></select></div>
         <div><label class="form-label">Password <em>*</em></label><input class="stock-input" type="password" name="password" minlength="8" required /></div>
         <div><label class="form-label">Confirm Password <em>*</em></label><input class="stock-input" type="password" name="confirm" minlength="8" required /></div>
         <div><label class="form-label">Status <em>*</em></label><select class="stock-select" name="status" required><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
@@ -141,6 +147,12 @@ function renderAddUser(container) {
       showToast(message, "error");
       return;
     }
+    const passwordMessage = passwordError(String(data.get("password") || ""));
+    if (passwordMessage) {
+      setInlineError(errorBox, passwordMessage);
+      showToast(passwordMessage, "error");
+      return;
+    }
     try {
       await api.post("/api/users", {
         username: String(data.get("username")).trim(),
@@ -148,7 +160,7 @@ function renderAddUser(container) {
         role: data.get("role"),
         status: data.get("status")
       });
-      showToast("User successfully added.");
+      showToast("User added.");
       await renderUsers(container);
     } catch (error) {
       setInlineError(errorBox, error.message);
@@ -160,7 +172,7 @@ function renderAddUser(container) {
 async function renderEditUser(container, id) {
   const me = activeUser();
   if (me.role !== "Admin" && me.id !== id) {
-    showToast("Staff may only update their own profile.", "error");
+    showToast("Staff can only update their own profile.", "error");
     return;
   }
   const canManageAccess = me.role === "Admin" && me.id !== id;
@@ -173,7 +185,7 @@ async function renderEditUser(container, id) {
     const isAdmin = me.role === "Admin";
     const pageTitle = canManageAccess ? "Edit User" : "Edit Profile";
     const accessFields = canManageAccess
-      ? `<div><label class="form-label">Role <em>*</em></label><select class="stock-select" name="role" required><option ${user.role === "Staff" ? "selected" : ""}>Staff</option><option ${user.role === "Admin" ? "selected" : ""}>Admin</option></select></div><div><label class="form-label">Status <em>*</em></label><select class="stock-select" name="status" required><option ${user.status === "Active" ? "selected" : ""}>Active</option><option ${user.status === "Inactive" ? "selected" : ""}>Inactive</option></select></div>`
+      ? `<div><label class="form-label">Role <em>*</em></label><select class="stock-select" name="role" required><option ${user.role === "Staff" ? "selected" : ""}>Staff</option><option ${user.role === "Manager" ? "selected" : ""}>Manager</option>${user.role === "Admin" ? "<option selected>Admin</option>" : ""}</select></div><div><label class="form-label">Status <em>*</em></label><select class="stock-select" name="status" required><option ${user.status === "Active" ? "selected" : ""}>Active</option><option ${user.status === "Inactive" ? "selected" : ""}>Inactive</option></select></div>`
       : `<div><label class="form-label">Role</label><input class="stock-input" value="${escapeHtml(user.role)}" readonly />${isAdmin ? `<div class="helper">You cannot change your own Admin role.</div>` : ""}</div><div><label class="form-label">Account status</label><input class="stock-input" value="${escapeHtml(user.status)}" readonly />${isAdmin ? `<div class="helper">You cannot change your own account status.</div>` : ""}</div>`;
     setBreadcrumb(pageTitle, canManageAccess ? "user-list" : "my-profile");
     container.innerHTML = `<div class="module-page">
@@ -199,23 +211,37 @@ async function renderEditUser(container, id) {
       if (!form.reportValidity()) return;
       const data = new FormData(form);
       const payload = { username: String(data.get("username")).trim() };
-      if (data.get("password")) payload.password = data.get("password");
+      if (data.get("password")) {
+        const message = passwordError(String(data.get("password")));
+        if (message) {
+          setInlineError(errorBox, message);
+          showToast(message, "error");
+          return;
+        }
+        payload.password = data.get("password");
+      }
       if (canManageAccess) {
         payload.role = data.get("role");
         payload.status = data.get("status");
       }
       try {
         const updated = await api.put(`/api/users/${encodeURIComponent(id)}`, payload);
-        if (id === me.id) setSessionUser({ ...me, ...updated.data });
-        showToast("Profile updated successfully.");
-        return isAdmin ? renderUsers(container) : renderUserProfile(container);
+        if (id === me.id) {
+          setSessionUser({ ...me, ...updated.data });
+          const name = document.getElementById("current-user-info");
+          const avatar = document.getElementById("profile-avatar");
+          if (name) name.textContent = updated.data.username;
+          if (avatar) avatar.textContent = updated.data.username.trim().slice(0, 1).toUpperCase();
+        }
+        showToast("Profile updated.");
+        return canManageAccess ? renderUsers(container) : renderUserProfile(container);
       } catch (error) {
         setInlineError(errorBox, error.message);
         showToast(error.message, "error");
       }
     });
   } catch (error) {
-    renderError(container, error.message || "Unable to load this profile.");
+    renderError(container, error.message || "Could not load this profile.");
   }
 }
 
@@ -252,14 +278,14 @@ export async function renderUserProfile(container) {
     const response = await api.get(`/api/users/${encodeURIComponent(me.id)}`);
     const user = response.data;
     setSessionUser({ ...me, ...user });
-    const scopeCopy = user.role === "Staff"
+    const scopeCopy = user.role !== "Admin"
       ? "You can view and update your own profile details. Directory and system settings are managed by an administrator."
       : "You can manage directory accounts, role assignments, and inventory workspace settings.";
-    container.innerHTML = `<div class="profile-page module-page"><div class="module-header"><div class="module-header-copy"><span class="eyebrow">USER MANAGEMENT</span><h1>My Profile</h1><p>Review your identity, role, and access scope.</p></div></div><div class="profile-layout"><section class="profile-panel profile-main-panel"><div class="profile-identity"><div class="profile-avatar-large">${getUserInitials(user.username)}</div><div class="profile-identity-copy"><h3>${escapeHtml(user.username)}</h3><p>${escapeHtml(user.role)} · User ID ${escapeHtml(user.id)}</p></div><span class="status">${escapeHtml(user.status)}</span></div><div class="profile-section-heading"><div><span>Account details</span><small>Directory information</small></div></div><dl class="profile-field-grid"><div><dt>User ID</dt><dd>${escapeHtml(user.id)}</dd></div><div><dt>Username</dt><dd>${escapeHtml(user.username)}</dd></div><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Account status</dt><dd><span class="status">${escapeHtml(user.status)}</span></dd></div></dl><div class="profile-actions"><button class="stock-button danger" id="profile-signout">Sign out</button><button class="stock-button primary" id="profile-edit">Edit profile</button></div></section><aside class="profile-panel profile-side-panel"><div class="profile-side-head"><span class="profile-section-kicker">ACCESS SCOPE</span><span class="status">${escapeHtml(user.status)}</span></div><h3>${escapeHtml(user.role)} access</h3><p>${scopeCopy}</p><dl class="profile-summary-list"><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Directory access</dt><dd>${user.role === "Admin" ? "Full access" : "Restricted"}</dd></div><div><dt>Workspace</dt><dd>stockroom.</dd></div></dl><div class="profile-note">Changes to permissions and account status are recorded in the audit trail.</div></aside></div></div>`;
+    container.innerHTML = `<div class="profile-page module-page"><div class="module-header"><div class="module-header-copy"><span class="eyebrow">USER MANAGEMENT</span><h1>My Profile</h1><p>Review your identity, role, and access scope.</p></div></div><div class="profile-layout"><section class="profile-panel profile-main-panel"><div class="profile-identity"><div class="profile-avatar-large">${getUserInitials(user.username)}</div><div class="profile-identity-copy"><h3>${escapeHtml(user.username)}</h3><p>${escapeHtml(user.role)} · User ID ${escapeHtml(user.id)}</p></div><span class="status">${escapeHtml(user.status)}</span></div><div class="profile-section-heading"><div><span>Account details</span><small>Directory information</small></div></div><dl class="profile-field-grid"><div><dt>User ID</dt><dd>${escapeHtml(user.id)}</dd></div><div><dt>Username</dt><dd>${escapeHtml(user.username)}</dd></div><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Account status</dt><dd><span class="status">${escapeHtml(user.status)}</span></dd></div></dl><div class="profile-actions"><button class="stock-button danger" id="profile-signout">Sign out</button><button class="stock-button primary" id="profile-edit">Edit profile</button></div></section><aside class="profile-panel profile-side-panel"><div class="profile-side-head"><span class="profile-section-kicker">ACCESS SCOPE</span><span class="status">${escapeHtml(user.status)}</span></div><h3>${escapeHtml(user.role)} access</h3><p>${scopeCopy}</p><dl class="profile-summary-list"><div><dt>Role</dt><dd>${escapeHtml(user.role)}</dd></div><div><dt>Directory access</dt><dd>${user.role === "Admin" ? "Full access" : "Restricted"}</dd></div><div><dt>Workspace</dt><dd>stockroom.</dd></div></dl><div class="profile-note">Permissions are checked by the server before restricted operations.</div></aside></div></div>`;
     document.getElementById("profile-edit").addEventListener("click", () => renderEditUser(container, user.id));
     document.getElementById("profile-signout").addEventListener("click", () => document.getElementById("logout-btn").click());
   } catch (error) {
-    renderError(container, error.message || "Unable to load your profile.");
+    renderError(container, error.message || "Could not load your profile.");
   }
 }
 

@@ -1,11 +1,12 @@
 // Stock Transactions & Analytic Reports API logic.
 // Serializes inventory mutations with Goods and Warehouse via id_sequence locks.
 const crypto = require('node:crypto');
+const policy = require('../../public/stockroom/shared/classification');
 const { tx, query, fail } = require('./goods.service');
 
 const TX_TYPES = ['Stock-in', 'Stock-out', 'Transfer'];
 const REPORT_TYPES = ['Stock Movement Summary', 'Inventory Stock & Alerts', 'Warehouse Rack Utilization'];
-const SETUP_HINT = ' Run database/08_transactions_reports.sql as root in MySQL Workbench once.';
+const SETUP_HINT = ' Initialize ims_integration using SQL files 01–04.';
 const TX_ID_PATTERN = /^T\d{3,9}$/;
 const REP_ID_PATTERN = /^RP\d{3,9}$/;
 
@@ -19,6 +20,8 @@ function setupError(e) {
 function transactionRecord(r) {
     const rec = {
         id: r.transaction_id,
+        origin: r.origin || 'Transaction',
+        editable: (r.origin || 'Transaction') === 'Transaction' && !Number(r.rated),
         goodsId: r.goods_id,
         goodsName: r.goods_name || r.goods_id,
         goodsUnit: r.goods_unit || 'Unit',
@@ -84,16 +87,21 @@ function validateTransaction(body) {
     return { goodsId, recordedBy, type, qty, source, destination, remarks: remarks || null };
 }
 
-async function adjustLocation(c, goods, loc, deltaQty) {
-    const rack = (await query(c, 'SELECT r.*, (SELECT COUNT(*) FROM rack_level l WHERE l.rack_id=r.rack_id) AS levels FROM rack r WHERE r.rack_id=?', [loc.rackId]))[0];
+async function adjustLocation(c, goods, loc, deltaQty, actor) {
+    const rack = (await query(c, 'SELECT r.*, z.zone_type, z.assigned_type AS zone_assigned_type, z.name AS zone_name, z.storage_type, w.status AS warehouse_status, w.warehouse_id, w.name AS warehouse_name, (SELECT COUNT(*) FROM rack_level l WHERE l.rack_id=r.rack_id) AS levels FROM rack r JOIN zone z ON z.zone_id=r.zone_id JOIN warehouse w ON w.warehouse_id=z.warehouse_id WHERE r.rack_id=?', [loc.rackId]))[0];
     if (!rack || loc.level > Number(rack.levels)) fail('Rack ' + loc.rackId + ' level ' + loc.level + ' does not exist.', 409);
 
+    if (rack.warehouse_status !== 'Active') fail('Location belongs to an inactive warehouse.', 409);
     const existing = (await query(c, 'SELECT qty FROM goods_location WHERE goods_id=? AND rack_id=? AND level_no=? FOR UPDATE', [goods.goods_id, loc.rackId, loc.level]))[0];
     const currentQty = existing ? Number(existing.qty) : 0;
     const nextQty = currentQty + deltaQty;
     if (nextQty < 0) fail('Insufficient stock in ' + loc.rackId + ' L' + loc.level + ' (available: ' + currentQty + ').', 409);
 
     if (deltaQty > 0) {
+        const restriction = policy.restriction(goods.safety_status, {zoneType:rack.zone_type,assignedType:rack.zone_assigned_type,name:rack.zone_name}, {id:rack.rack_id,assignedType:rack.assigned_type});
+        if (restriction) fail(restriction,409);
+        if (rack.storage_type !== 'Flexible' && rack.storage_type !== rack.location_type) fail('Location storage type does not match its zone.',409);
+        if (rack.location_type === 'Floor' && loc.level !== 1) fail('Floor storage has only one level.',409);
         if (goods.length_cm === null || goods.width_cm === null || goods.height_cm === null) {
             fail('Set physical dimensions for ' + goods.name + ' before storing into a rack.', 409);
         }
@@ -126,30 +134,32 @@ async function adjustLocation(c, goods, loc, deltaQty) {
             [goods.goods_id, loc.rackId, loc.level, nextQty, nextQty]
         );
     }
+    const user = (await query(c,'SELECT Username FROM Users WHERE UserID=?',[actor]))[0];
+    await query(c,'INSERT INTO warehouse_audit (warehouse_id,warehouse_name,actor_id,actor_name,action,details) VALUES (?,?,?,?,?,?)',[rack.warehouse_id,rack.warehouse_name,actor,user?.Username || actor,'Stock movement',JSON.stringify({goodsId:goods.goods_id,rackId:loc.rackId,level:loc.level,deltaQty,origin:'Transaction'})]);
 }
 
 // sign = +1 applies a transaction; sign = -1 reverses it (for updates & deletes).
-async function applyStockEffect(c, data, sign) {
+async function applyStockEffect(c, data, sign, actor = data.recordedBy) {
     const goods = (await query(c, 'SELECT * FROM goods WHERE goods_id=? AND is_active=TRUE FOR UPDATE', [data.goodsId]))[0];
     if (!goods) fail('Goods item ' + data.goodsId + ' not found or inactive.', 404);
 
     const qty = data.qty * sign;
     if (data.type === 'Stock-in') {
-        if (qty < 0 && data.destination) await adjustLocation(c, goods, data.destination, qty);
+        if (qty < 0 && data.destination) await adjustLocation(c, goods, data.destination, qty, actor);
         const alloc = Number((await query(c, 'SELECT COALESCE(SUM(qty),0) AS s FROM goods_location WHERE goods_id=?', [goods.goods_id]))[0].s);
         const nextTotal = Number(goods.total_qty) + qty;
         if (nextTotal < alloc || nextTotal < 0 || nextTotal > 999999999) {
             fail('Stock adjustment would leave total stock below allocated rack quantity (' + alloc + ').', 409);
         }
         await query(c, 'UPDATE goods SET total_qty=? WHERE goods_id=?', [nextTotal, goods.goods_id]);
-        if (qty > 0 && data.destination) await adjustLocation(c, goods, data.destination, qty);
+        if (qty > 0 && data.destination) await adjustLocation(c, goods, data.destination, qty, actor);
         return;
     }
 
     if (data.type === 'Stock-out') {
         if (qty > 0) {
             if (data.source) {
-                await adjustLocation(c, goods, data.source, -qty);
+                await adjustLocation(c, goods, data.source, -qty, actor);
             } else {
                 const alloc = Number((await query(c, 'SELECT COALESCE(SUM(qty),0) AS s FROM goods_location WHERE goods_id=?', [goods.goods_id]))[0].s);
                 const unassigned = Number(goods.total_qty) - alloc;
@@ -163,7 +173,7 @@ async function applyStockEffect(c, data, sign) {
             const nextTotal = Number(goods.total_qty) + restore;
             if (nextTotal > 999999999) fail('Maximum stock limit exceeded.', 409);
             await query(c, 'UPDATE goods SET total_qty=? WHERE goods_id=?', [nextTotal, goods.goods_id]);
-            if (data.source) await adjustLocation(c, goods, data.source, restore);
+            if (data.source) await adjustLocation(c, goods, data.source, restore, actor);
         }
         return;
     }
@@ -173,19 +183,19 @@ async function applyStockEffect(c, data, sign) {
     const toLoc = sign > 0 ? data.destination : data.source;
     const moveQty = Math.abs(qty);
     if (fromLoc) {
-        await adjustLocation(c, goods, fromLoc, -moveQty);
+        await adjustLocation(c, goods, fromLoc, -moveQty, actor);
     } else {
         const alloc = Number((await query(c, 'SELECT COALESCE(SUM(qty),0) AS s FROM goods_location WHERE goods_id=?', [goods.goods_id]))[0].s);
         const unassigned = Number(goods.total_qty) - alloc;
         if (moveQty > unassigned) fail('Insufficient unassigned stock (available: ' + unassigned + ').', 409);
     }
-    if (toLoc) await adjustLocation(c, goods, toLoc, moveQty);
+    if (toLoc) await adjustLocation(c, goods, toLoc, moveQty, actor);
 }
 
 async function listTransactions(db) {
     try {
         const [rows] = await db.query(
-            'SELECT t.*, g.name AS goods_name, g.unit AS goods_unit ' +
+            'SELECT t.*, g.name AS goods_name, g.unit AS goods_unit, EXISTS(SELECT 1 FROM SupplierEvaluation e WHERE e.TransactionID=t.transaction_id) AS rated ' +
             'FROM stock_transaction t LEFT JOIN goods g ON g.goods_id = t.goods_id ' +
             'ORDER BY t.created_at DESC, t.transaction_id DESC'
         );
@@ -193,7 +203,7 @@ async function listTransactions(db) {
     } catch (e) { throw setupError(e); }
 }
 
-async function changeTransaction(db, action, id, body) {
+async function changeTransaction(db, action, id, body, actor) {
     const nextData = action === 'delete' ? null : validateTransaction(body);
     if (action !== 'create' && !TX_ID_PATTERN.test(String(id))) fail('Transaction not found.', 404);
     try {
@@ -213,28 +223,13 @@ async function changeTransaction(db, action, id, body) {
                 while ((await query(c, 'SELECT transaction_id FROM stock_transaction WHERE transaction_id=?', [newId])).length);
 
                 await applyStockEffect(c, nextData, 1);
+                const supplier = nextData.type === 'Stock-in' ? (await query(c,'SELECT supplier_id FROM goods WHERE goods_id=?',[nextData.goodsId]))[0]?.supplier_id || null : null;
                 await query(c,
-                    'INSERT INTO stock_transaction (transaction_id, goods_id, recorded_by, transaction_type, qty, from_rack_id, from_level_no, to_rack_id, to_level_no, remarks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    'INSERT INTO stock_transaction (transaction_id, goods_id, recorded_by, transaction_type, qty, from_rack_id, from_level_no, to_rack_id, to_level_no, remarks, supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                     [newId, nextData.goodsId, nextData.recordedBy, nextData.type, nextData.qty,
                         nextData.source?.rackId || null, nextData.source?.level || null,
-                        nextData.destination?.rackId || null, nextData.destination?.level || null, nextData.remarks]
+                        nextData.destination?.rackId || null, nextData.destination?.level || null, nextData.remarks, supplier]
                 );
-                if (nextData.type === 'Stock-in') {
-                    const legacySeq = (await query(c, "SELECT next_number FROM id_sequence WHERE entity='legacy_transaction' FOR UPDATE"))[0];
-                    if (!legacySeq) fail('Missing supplier-order ID sequence.', 409);
-                    let legacyNumber = Number(legacySeq.next_number);
-                    if (!Number.isSafeInteger(legacyNumber) || legacyNumber < 1) fail('Invalid supplier-order ID sequence.', 409);
-                    let legacyId;
-                    do {
-                        if (legacyNumber > 999) fail('No supplier-order IDs are available.', 409);
-                        legacyId = 'T' + String(legacyNumber++).padStart(3, '0');
-                    } while ((await query(c, 'SELECT TransactionID FROM StockTransaction WHERE TransactionID=?', [legacyId])).length);
-                    await query(c,
-                        "INSERT INTO StockTransaction (TransactionID,GoodsID,UserID,TransactionType,TransactionDate,Quantity,SourceLocationID,DestinationLocationID,Remarks) VALUES (?,?,?,'Stock-in',CURRENT_TIMESTAMP,?,NULL,NULL,?)",
-                        [legacyId, nextData.goodsId, nextData.recordedBy, nextData.qty, nextData.remarks]
-                    );
-                    await query(c, "UPDATE id_sequence SET next_number=? WHERE entity='legacy_transaction'", [legacyNumber]);
-                }
                 await query(c, "UPDATE id_sequence SET next_number=? WHERE entity='transaction'", [n]);
                 return { id: newId };
             }
@@ -242,12 +237,14 @@ async function changeTransaction(db, action, id, body) {
             const oldRow = (await query(c, 'SELECT * FROM stock_transaction WHERE transaction_id=? FOR UPDATE', [id]))[0];
             if (!oldRow) fail('Transaction not found. Refresh the list.', 404);
             const oldRec = transactionRecord(oldRow);
+            if (oldRec.editable === false) fail('Protected history cannot be modified or deleted.',409);
             if (body?.version !== oldRec.version) {
                 fail('This transaction changed since you opened it. Refresh before editing.', 409);
             }
 
+            if ((await query(c,'SELECT EvaluationID FROM SupplierEvaluation WHERE TransactionID=?',[id])).length) fail('Rated purchase transactions cannot be modified or deleted.',409);
             // Reverse old stock impact first; SQL transaction rolls back automatically if validation fails.
-            await applyStockEffect(c, oldRec, -1);
+            await applyStockEffect(c, oldRec, -1, actor || oldRec.recordedBy);
 
             if (action === 'delete') {
                 await query(c, 'DELETE FROM stock_transaction WHERE transaction_id=?', [id]);
@@ -255,18 +252,19 @@ async function changeTransaction(db, action, id, body) {
             }
 
             await applyStockEffect(c, nextData, 1);
+            const supplier = nextData.type !== 'Stock-in' ? null : (oldRec.type==='Stock-in' && oldRec.goodsId===nextData.goodsId ? oldRow.supplier_id : (await query(c,'SELECT supplier_id FROM goods WHERE goods_id=?',[nextData.goodsId]))[0]?.supplier_id || null);
             await query(c,
-                'UPDATE stock_transaction SET goods_id=?, recorded_by=?, transaction_type=?, qty=?, from_rack_id=?, from_level_no=?, to_rack_id=?, to_level_no=?, remarks=? WHERE transaction_id=?',
+                'UPDATE stock_transaction SET goods_id=?, recorded_by=?, transaction_type=?, qty=?, from_rack_id=?, from_level_no=?, to_rack_id=?, to_level_no=?, remarks=?, supplier_id=? WHERE transaction_id=?',
                 [nextData.goodsId, nextData.recordedBy, nextData.type, nextData.qty,
                     nextData.source?.rackId || null, nextData.source?.level || null,
-                    nextData.destination?.rackId || null, nextData.destination?.level || null, nextData.remarks, id]
+                    nextData.destination?.rackId || null, nextData.destination?.level || null, nextData.remarks, supplier, id]
             );
             return { id };
         });
     } catch (e) { throw setupError(e); }
 }
 
-async function bulkDeleteTransactions(db, items) {
+async function bulkDeleteTransactions(db, items, actor) {
     if (!Array.isArray(items) || items.length === 0 || items.length > 100) {
         fail('Select between 1 and 100 transactions to delete.');
     }
@@ -301,10 +299,12 @@ async function bulkDeleteTransactions(db, items) {
             // Unwind in reverse chronological order so dependent stock movements revert cleanly
             for (const row of rows) {
                 const rec = transactionRecord(row);
+                if (rec.editable === false) fail('Protected history cannot be deleted.',409);
                 if (requested.get(rec.id) !== rec.version) {
                     fail(`Transaction ${rec.id} changed since you loaded the list. Refresh before deleting.`, 409);
                 }
-                await applyStockEffect(c, rec, -1);
+                if ((await query(c,'SELECT EvaluationID FROM SupplierEvaluation WHERE TransactionID=?',[rec.id])).length) fail('Rated purchase transactions cannot be deleted.',409);
+                await applyStockEffect(c, rec, -1, actor || rec.recordedBy);
             }
 
             await query(c, `DELETE FROM stock_transaction WHERE transaction_id IN (${placeholders})`, ids);
@@ -333,7 +333,7 @@ async function generateReport(db, body) {
                 if (toDate) { where.push('DATE(t.created_at) <= ?'); args.push(toDate); }
                 const clause = where.length ? 'WHERE ' + where.join(' AND ') : '';
                 const txRows = await query(c,
-                    `SELECT t.*, g.name AS goods_name, g.category, g.unit FROM stock_transaction t LEFT JOIN goods g ON g.goods_id=t.goods_id ${clause} ORDER BY t.created_at DESC, t.transaction_id DESC`,
+                    `SELECT t.*, g.name AS goods_name, g.category, g.unit AS goods_unit FROM stock_transaction t LEFT JOIN goods g ON g.goods_id=t.goods_id ${clause} ORDER BY t.created_at DESC, t.transaction_id DESC`,
                     args
                 );
                 let totalIn = 0, totalOut = 0, totalTransfers = 0;
@@ -345,6 +345,7 @@ async function generateReport(db, body) {
                 }
                 rows = txRows.map(r => ({
                     id: r.transaction_id,
+                    origin: r.origin,
                     date: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
                     type: r.transaction_type,
                     goodsId: r.goods_id,
@@ -418,6 +419,7 @@ async function generateReport(db, body) {
                     'COALESCE(SUM(u.known_used_cm3), 0) AS used_cm3, ' +
                     'COALESCE(SUM(u.unknown_goods), 0) AS unknown_goods ' +
                     'FROM rack r JOIN zone z ON z.zone_id=r.zone_id ' +
+                    'JOIN warehouse w ON w.warehouse_id=z.warehouse_id AND w.status=\'Active\' ' +
                     'JOIN rack_level rl ON rl.rack_id=r.rack_id ' +
                     'LEFT JOIN v_level_usage u ON u.rack_id=rl.rack_id AND u.level_no=rl.level_no ' +
                     'GROUP BY r.rack_id, z.name ORDER BY r.rack_id ASC'
